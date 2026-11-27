@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.codeartsdoer/
+app/congxin.db
+app/__pycache__/
+.env
+*.log

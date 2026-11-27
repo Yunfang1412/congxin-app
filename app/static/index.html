@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>从心 · 找到你想走的路</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">从心</span>
+      <span class="tag">找到你想走的路</span>
+    </div>
+    <div class="subtitle">和「从心 Agent」聊聊你的兴趣，让它帮你发现专业</div>
+  </header>
+
+  <main class="chat-area" id="chatArea">
+    <div class="msg agent">
+      <div class="avatar">心</div>
+      <div class="bubble">你好呀，我是「从心 Agent」。告诉我你喜欢什么、好奇什么，或者最近在纠结什么——我帮你看看哪些专业可能适合你。</div>
+    </div>
+  </main>
+
+  <section class="rec-area" id="recArea" hidden></section>
+
+  <section class="detail-area" id="detailArea" hidden></section>
+
+  <footer class="input-bar">
+    <input type="text" id="msgInput"
+           placeholder="比如：我喜欢和数字打交道、做事细心；或者：我对编程感兴趣"
+           autocomplete="off">
+    <button id="sendBtn">发送</button>
+  </footer>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>
