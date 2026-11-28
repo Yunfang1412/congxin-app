@@ -436,7 +436,7 @@
     var d = document.createElement("div");
     d.className = "msg " + who;
     var avatarHtml = who === "agent"
-      ? '<div class="avatar"><img src="./avatar.svg" class="avatar-img" alt="从心"></div>'
+      ? '<div class="avatar"><img src="./avatar.svg?v=2" class="avatar-img" alt="从心"></div>'
       : '<div class="avatar">你</div>';
     d.innerHTML = avatarHtml + '<div class="bubble">' + esc(text) + "</div>";
     chatLog.push({ text: text, who: who });
@@ -616,7 +616,7 @@
           var div = document.createElement("div");
           div.className = "msg " + entry.who;
           var av = entry.who === "agent"
-            ? '<div class="avatar"><img src="./avatar.svg" class="avatar-img" alt="从心"></div>'
+            ? '<div class="avatar"><img src="./avatar.svg?v=2" class="avatar-img" alt="从心"></div>'
             : '<div class="avatar">你</div>';
           div.innerHTML = av + '<div class="bubble">' + esc(entry.text) + "</div>";
           chatArea.appendChild(div);
