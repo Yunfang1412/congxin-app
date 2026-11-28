@@ -522,7 +522,7 @@
   }
 
   /* 职业对话历史持久化 */
-  var CAREER_CHAT_KEY = "congxin_career_chats_v1";
+  var CAREER_CHAT_KEY = "congxin_career_chats_v2";
   var careerChats = {};
   function loadCareerChats() {
     try { var s = localStorage.getItem(CAREER_CHAT_KEY); if (s) return JSON.parse(s); } catch (e) {}
