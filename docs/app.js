@@ -511,6 +511,24 @@
     renderFootprint();
   }
 
+  function deleteSession(sid) {
+    var sessions = loadSessions();
+    sessions = sessions.filter(function (s) { return s.id !== sid; });
+    saveSessions(sessions);
+    if (currentSid === sid) { newChat(); } else { renderChatList(); }
+  }
+
+  /* 职业对话历史持久化 */
+  var CAREER_CHAT_KEY = "congxin_career_chats_v1";
+  var careerChats = {};
+  function loadCareerChats() {
+    try { var s = localStorage.getItem(CAREER_CHAT_KEY); if (s) return JSON.parse(s); } catch (e) {}
+    return {};
+  }
+  function saveCareerChats() {
+    try { localStorage.setItem(CAREER_CHAT_KEY, JSON.stringify(careerChats)); } catch (e) {}
+  }
+
   function renderChatList() {
     var chatList = document.getElementById("chatList");
     if (!chatList) return;
@@ -521,13 +539,16 @@
       var active = s.id === currentSid ? " active" : "";
       var title = s.title || "新对话";
       if (title.length > 16) title = title.slice(0, 16) + "…";
-      html += '<div class="sidebar-item chat-item' + active + '" data-sid="' + esc(s.id) + '">' + esc(title) + '</div>';
+      html += '<div class="sidebar-item chat-item' + active + '" data-sid="' + esc(s.id) + '">' + esc(title) + '<span class="chat-del" data-sid="' + esc(s.id) + '">×</span></div>';
     });
     chatList.innerHTML = html;
     var newBtn = document.getElementById("newChatBtn");
     if (newBtn) newBtn.onclick = newChat;
     chatList.querySelectorAll(".chat-item").forEach(function (item) {
       item.onclick = function () { switchSession(item.dataset.sid); };
+    });
+    chatList.querySelectorAll(".chat-del").forEach(function (del) {
+      del.onclick = function (e) { e.stopPropagation(); deleteSession(del.dataset.sid); };
     });
   }
 
@@ -626,7 +647,7 @@
   var courseSendBtn = null;
   var currentCareerData = null;
 
-  function showDetail(name, hasDetail) {
+  function showDetail(name, hasDetail, majorName) {
     /* 保存查看记录 */
     if (viewedCareers.indexOf(name) < 0) viewedCareers.push(name);
     lastCareer = name;
@@ -639,8 +660,8 @@
     document.getElementById("viewCourse").hidden = false;
     document.getElementById("courseTitle").textContent = name;
 
-    /* 获取职业数据 */
-    var m = findMajor(name);
+    /* 获取职业数据：优先用 majorName 找专业数据 */
+    var m = majorName ? findMajor(majorName) : findMajor(name);
     var intro = OTHER_CAREERS[name];
     if (m) {
       currentCareerData = m;
@@ -649,6 +670,7 @@
     } else {
       currentCareerData = { name: name, _empty: true };
     }
+    currentCareerData._displayName = name;
 
     /* 初始化对话区 */
     courseChat = document.getElementById("courseChat");
@@ -656,8 +678,14 @@
     courseSendBtn = document.getElementById("courseSendBtn");
     courseChat.innerHTML = "";
 
-    /* Agent 自动介绍该职业 */
-    addCourseMsg(careerIntro(name, currentCareerData), "agent");
+    /* 恢复该职业的对话历史 */
+    careerChats = loadCareerChats();
+    var history = careerChats[name] || [];
+    if (history.length) {
+      history.forEach(function (entry) { addCourseMsgRaw(entry.text, entry.who); });
+    } else {
+      addCourseMsg(careerIntro(name, currentCareerData), "agent");
+    }
 
     /* 绑定快捷按钮 */
     document.querySelectorAll(".cq-btn").forEach(function (btn) {
@@ -665,10 +693,21 @@
     });
     courseSendBtn.onclick = courseSend;
     courseInput.onkeydown = function (e) { if (e.key === "Enter") courseSend(); };
+
+    /* 清除职业对话 */
+    var clearBtn = document.getElementById("courseClearBtn");
+    if (clearBtn) {
+      clearBtn.onclick = function () {
+        careerChats[name] = [];
+        saveCareerChats();
+        courseChat.innerHTML = "";
+        addCourseMsg(careerIntro(name, currentCareerData), "agent");
+      };
+    }
     courseInput.focus();
   }
 
-  function addCourseMsg(text, who) {
+  function addCourseMsgRaw(text, who) {
     var d = document.createElement("div");
     d.className = "msg " + who;
     var avatarHtml = who === "agent"
@@ -677,6 +716,16 @@
     d.innerHTML = avatarHtml + '<div class="bubble md">' + renderMd(text) + "</div>";
     courseChat.appendChild(d);
     courseChat.scrollTop = courseChat.scrollHeight;
+  }
+
+  function addCourseMsg(text, who) {
+    var dn = currentCareerData ? currentCareerData._displayName : "";
+    if (dn) {
+      if (!careerChats[dn]) careerChats[dn] = [];
+      careerChats[dn].push({ text: text, who: who });
+      saveCareerChats();
+    }
+    addCourseMsgRaw(text, who);
   }
 
   function courseSend() {
@@ -804,16 +853,47 @@
     }
   }
 
-  /* 侧边栏职业分类 */
+  /* 侧边栏职业分类：就业职业（非专业），major 映射到专业数据 */
   var CAREER_CATEGORIES = {
-    "💻 计算机与信息技术": ["计算机科学与技术","软件工程","人工智能","电子信息工程"],
-    "💰 金融与财务": ["会计学","金融学"],
-    "⚙️ 工程与制造": ["机械工程","土木工程"],
-    "📊 数据与研究": ["数据分析师","研究员"],
-    "🎨 创艺与设计": ["设计师","摄影师"],
-    "📈 商业与管理": ["产品经理","运营","销售"],
-    "🤝 社会服务": ["教师","护士","心理咨询师","公务员"],
-    "🍳 生活与美食": ["厨师"]
+    "💻 计算机与信息技术": [
+      {name:"软件工程师",major:"软件工程"},
+      {name:"网络运维工程师",major:"计算机科学与技术"},
+      {name:"算法工程师",major:"人工智能"},
+      {name:"AI应用开发工程师",major:"人工智能"},
+      {name:"数据分析师",major:"人工智能"},
+      {name:"嵌入式工程师",major:"电子信息工程"}
+    ],
+    "💰 金融与财务": [
+      {name:"会计师",major:"会计学"},
+      {name:"审计师",major:"会计学"},
+      {name:"金融分析师",major:"金融学"}
+    ],
+    "⚙️ 工程与制造": [
+      {name:"机械工程师",major:"机械工程"},
+      {name:"土木工程师",major:"土木工程"}
+    ],
+    "📊 数据与研究": [
+      {name:"数据分析师",major:"人工智能"},
+      {name:"研究员",major:"人工智能"}
+    ],
+    "🎨 创艺与设计": [
+      {name:"设计师",major:null},
+      {name:"摄影师",major:null}
+    ],
+    "📈 商业与管理": [
+      {name:"产品经理",major:null},
+      {name:"运营专员",major:null},
+      {name:"销售代表",major:null}
+    ],
+    "🤝 社会服务": [
+      {name:"教师",major:null},
+      {name:"护士",major:null},
+      {name:"心理咨询师",major:null},
+      {name:"公务员",major:null}
+    ],
+    "🍳 生活与美食": [
+      {name:"厨师",major:null}
+    ]
   };
 
   function renderSidebar() {
@@ -823,10 +903,10 @@
     for (var cat in CAREER_CATEGORIES) {
       html += '<div class="sidebar-subcat" data-cat="' + esc(cat) + '">' + esc(cat) + '<span class="cat-arrow">▼</span></div>';
       html += '<div class="cat-items collapsed" data-cat="' + esc(cat) + '">';
-      CAREER_CATEGORIES[cat].forEach(function (name) {
-        var hasDetail = !!findMajor(name);
-        html += '<div class="sidebar-item" data-name="' + esc(name) + '" data-detail="' + hasDetail + '">' +
-          esc(name) + '<span class="si-badge">' + (hasDetail ? "📖" : "📝") + '</span></div>';
+      CAREER_CATEGORIES[cat].forEach(function (career) {
+        var hasDetail = !!findMajor(career.major) || !!OTHER_CAREERS[career.name];
+        html += '<div class="sidebar-item" data-name="' + esc(career.name) + '" data-major="' + esc(career.major || "") + '" data-detail="' + hasDetail + '">' +
+          esc(career.name) + '<span class="si-badge">' + (hasDetail ? "📖" : "📝") + '</span></div>';
       });
       html += "</div>";
     }
@@ -840,18 +920,17 @@
     });
     list.querySelectorAll(".sidebar-item").forEach(function (item) {
       item.addEventListener("click", function () {
-        onSidebarClick(item.dataset.name, item.dataset.detail === "true", item);
+        onSidebarClick(item.dataset.name, item.dataset.detail === "true", item, item.dataset.major);
       });
     });
   }
 
-  function onSidebarClick(name, hasDetail, item) {
+  function onSidebarClick(name, hasDetail, item, majorName) {
     document.querySelectorAll(".sidebar-item").forEach(function (el) { el.classList.remove("active"); });
     if (item) item.classList.add("active");
-    /* 切换到课程视图 */
     document.getElementById("viewMain").hidden = true;
     document.getElementById("viewCourse").hidden = false;
-    showDetail(name, hasDetail);
+    showDetail(name, hasDetail, majorName);
     saveState();
   }
 
