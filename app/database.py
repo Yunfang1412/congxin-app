@@ -14,6 +14,7 @@
 """
 from __future__ import annotations
 
+import os
 import re
 import sqlite3
 from contextlib import contextmanager
@@ -22,7 +23,8 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent          # app/
 PROJECT_ROOT = BASE_DIR.parent                       # 项目根
 OUTPUT_DIR = PROJECT_ROOT / "output"                 # 名片 markdown 源
-DB_PATH = BASE_DIR / "congxin.db"
+# Vercel Serverless 文件系统只读，只有 /tmp 可写
+DB_PATH = Path("/tmp/congxin.db") if os.environ.get("VERCEL_ENV") else BASE_DIR / "congxin.db"
 
 SCHEMA_VERSION = 1
 
