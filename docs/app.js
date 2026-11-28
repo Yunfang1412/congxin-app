@@ -613,20 +613,40 @@
     });
   }
 
-  /* 侧边栏职业列表 */
+  /* 侧边栏职业分类 */
+  var CAREER_CATEGORIES = {
+    "💻 计算机与信息技术": ["计算机科学与技术","软件工程","人工智能","电子信息工程"],
+    "💰 金融与财务": ["会计学","金融学"],
+    "⚙️ 工程与制造": ["机械工程","土木工程"],
+    "📊 数据与研究": ["数据分析师","研究员"],
+    "🎨 创艺与设计": ["设计师","摄影师"],
+    "📈 商业与管理": ["产品经理","运营","销售"],
+    "🤝 社会服务": ["教师","护士","心理咨询师","公务员"],
+    "🍳 生活与美食": ["厨师"]
+  };
+
   function renderSidebar() {
     var list = document.getElementById("sidebarList");
     if (!list) return;
     var html = "";
-    DATA.majors.forEach(function (m) {
-      html += '<div class="sidebar-item" data-name="' + esc(m.name) + '" data-detail="true">' +
-        esc(m.name) + '<span class="si-badge">📖</span></div>';
-    });
-    Object.keys(OTHER_CAREERS).forEach(function (name) {
-      html += '<div class="sidebar-item" data-name="' + esc(name) + '" data-detail="false">' +
-        esc(name) + '<span class="si-badge">📝</span></div>';
-    });
+    for (var cat in CAREER_CATEGORIES) {
+      html += '<div class="sidebar-cat" data-cat="' + esc(cat) + '">' + esc(cat) + '<span class="cat-arrow">▼</span></div>';
+      html += '<div class="cat-items" data-cat="' + esc(cat) + '">';
+      CAREER_CATEGORIES[cat].forEach(function (name) {
+        var hasDetail = !!findMajor(name);
+        html += '<div class="sidebar-item" data-name="' + esc(name) + '" data-detail="' + hasDetail + '">' +
+          esc(name) + '<span class="si-badge">' + (hasDetail ? "📖" : "📝") + '</span></div>';
+      });
+      html += "</div>";
+    }
     list.innerHTML = html;
+    list.querySelectorAll(".sidebar-cat").forEach(function (cat) {
+      cat.addEventListener("click", function () {
+        var items = list.querySelector('.cat-items[data-cat="' + cat.dataset.cat + '"]');
+        if (items) items.classList.toggle("collapsed");
+        cat.classList.toggle("collapsed");
+      });
+    });
     list.querySelectorAll(".sidebar-item").forEach(function (item) {
       item.addEventListener("click", function () {
         onSidebarClick(item.dataset.name, item.dataset.detail === "true", item);
@@ -637,15 +657,9 @@
   function onSidebarClick(name, hasDetail, item) {
     document.querySelectorAll(".sidebar-item").forEach(function (el) { el.classList.remove("active"); });
     if (item) item.classList.add("active");
-    var profile = CAREER_PROFILES[name];
-    var intro = "你点了「" + name + "」，让我来介绍一下这个方向——";
-    if (profile) {
-      intro += "这个方向需要" + (profile.abilities || []).join("、") + "，" + profile.fitDesc + "。";
-    }
-    var major = findMajor(name);
-    if (major && major.summary) intro += major.summary;
-    addMsg("帮我介绍一下「" + name + "」", "user");
-    addMsg(intro, "agent");
+    /* 切换到课程视图 */
+    document.getElementById("viewMain").hidden = true;
+    document.getElementById("viewCourse").hidden = false;
     showDetail(name, hasDetail);
     saveState();
   }
@@ -669,6 +683,12 @@
 
       /* 渲染侧边栏职业列表 */
       renderSidebar();
+
+      /* 返回按钮 */
+      document.getElementById("btnBack").addEventListener("click", function () {
+        document.getElementById("viewCourse").hidden = true;
+        document.getElementById("viewMain").hidden = false;
+      });
 
       /* 恢复上次状态 */
       var saved = loadState();
@@ -709,6 +729,8 @@
             resumeName.textContent = lastCareer;
             resumeBar.hidden = false;
             resumeBtn.addEventListener("click", function () {
+              document.getElementById("viewMain").hidden = true;
+              document.getElementById("viewCourse").hidden = false;
               showDetail(lastCareer, lastCareerHasDetail);
             });
             if (resumeDismiss) {

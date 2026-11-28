@@ -59,6 +59,24 @@ body {
   display: inline-block; font-size: 10px; color: var(--ink-soft);
   margin-left: 4px;
 }
+
+/* 侧边栏分类标题 */
+.sidebar-cat {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 16px; cursor: pointer; font-size: 13px; font-weight: 700;
+  color: var(--accent-deep); background: #fbf3e3;
+  border-left: 3px solid transparent; transition: all .15s;
+  user-select: none;
+}
+.sidebar-cat:hover { background: var(--accent-soft); }
+.sidebar-cat.collapsed { background: var(--card); }
+.cat-arrow {
+  font-size: 10px; color: var(--ink-soft); transition: transform .2s;
+}
+.sidebar-cat.collapsed .cat-arrow { transform: rotate(-90deg); }
+.cat-items { overflow: hidden; transition: max-height .25s ease; }
+.cat-items.collapsed { display: none; }
+
 .app {
   flex: 1;
   min-height: 100vh;
@@ -103,6 +121,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  max-height: calc(100vh - 280px);
   overflow-y: auto;
 }
 .msg { display: flex; gap: 10px; align-items: flex-start; }
@@ -298,5 +317,18 @@ body {
 .md th { background: var(--accent-soft); }
 .md strong { color: var(--accent-deep); }
 .md p { margin: 6px 0; }
+
+/* 返回按钮 */
+.btn-back {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: #fff; color: var(--accent-deep); border: 1px solid var(--accent);
+  padding: 7px 16px; border-radius: 20px; font-size: 14px; cursor: pointer;
+  margin: 14px 0 4px; transition: all .18s;
+}
+.btn-back:hover { background: var(--accent-soft); }
+
+/* 课程视图 */
+#viewCourse { padding-bottom: 24px; }
+#viewCourse .detail-area { padding-top: 4px; }
 
 [hidden] { display: none !important; }
