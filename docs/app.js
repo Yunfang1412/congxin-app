@@ -162,17 +162,7 @@
   /* ===== 其他职业介绍（无入门课程，只有概览） ===== */
   var OTHER_CAREERS = {
     "数据分析师": {summary:"从海量数据中挖掘规律、支撑决策的职业",work:"用 SQL/Python 处理数据，做报表、看板、预测模型，帮团队用数据说话",pros:"需求大、薪资好、跨行业通用",cons:"要持续学新工具、有时清洗数据很枯燥",env:"互联网/金融/零售/政务都需要，远程机会多"},
-    "研究员": {summary:"在某一领域深入探索、产出新知识的职业",work:"读文献、做实验/调研、写论文、申请课题",pros:"自由度高、成就感强、探索未知",cons:"周期长、发论文压力大、收入起步不高",env:"高校/科研院所/企业研究院"},
-    "设计师": {summary:"用视觉语言解决信息传达和体验问题的职业",work:"做 UI/品牌/插画/排版，跟产品经理和开发协作",pros:"创造力变现、作品可见、灵活接单",cons:"改稿多、审美主观、竞争激烈",env:"互联网/广告/品牌设计公司/自由职业"},
-    "摄影师": {summary:"用镜头记录和表达的职业",work:"拍人像/商品/纪实/风光，后期修图交付",pros:"审美变现、时间灵活、见多识广",cons:"器材贵、收入不稳、体力消耗大",env:"影楼/媒体/电商/自由职业"},
-    "产品经理": {summary:"在用户需求和技术之间找平衡的职业",work:"调研需求、写文档、画原型、推动落地",pros:"视野宽、影响力大、离用户近",cons:"背锅多、协调累、门槛模糊",env:"互联网/软件/智能硬件"},
-    "运营": {summary:"让产品被更多人用起来、用得好的职业",work:"做活动/内容/社群/数据分析，拉新促活留存",pros:"入门快、见效直观、跨行业",cons:"琐碎、KPI 压力、容易背锅",env:"互联网/电商/内容平台"},
-    "销售": {summary:"把价值传递给客户并促成交易的职业",work:"找客户、建关系、讲方案、谈合同",pros:"收入上限高、锻炼人脉和表达",cons:"被拒多、压力大、收入波动",env:"所有行业都需要"},
-    "教师": {summary:"把知识和方法传递给下一代的职业",work:"备课、上课、批改、辅导、做教研",pros:"稳定、有寒暑假、成就感强",cons:"收入有限、琐事多、情绪劳动重",env:"学校/培训机构/在线教育"},
-    "护士": {summary:"在医疗一线照顾患者身心健康的职业",work:"输液换药、监测体征、健康宣教、配合医生",pros:"稳定、受人尊敬、救死扶伤",cons:"倒班辛苦、情绪压力大、收入一般",env:"医院/社区诊所/养老机构"},
-    "心理咨询师": {summary:"用专业方法帮人理顺情绪和关系的职业",work:"倾听、评估、做咨询/治疗、写记录",pros:"助人自助、越老越吃香、灵活",cons:"前期投入大、接负面情绪、资质要求高",env:"咨询机构/医院心理科/EAP/私人执业"},
-    "公务员": {summary:"在政府机关从事公共管理和服务的职业",work:"写材料、办业务、跑现场、做协调",pros:"稳定、福利好、社会认可",cons:"晋升慢、约束多、收入天花板低",env:"各级政府机关/事业单位"},
-    "厨师": {summary:"用食材和火候创造美味和记忆的职业",work:"研发菜品、把控品质、管理后厨",pros:"手艺变现、创业门槛低、永远饿不着",cons:"站立久、高温、节假日最忙",env:"餐厅/酒店/食堂/自主创业"}
+    "产品经理": {summary:"在用户需求和技术之间找平衡的职业",work:"调研需求、写文档、画原型、推动落地",pros:"视野宽、影响力大、离用户近",cons:"背锅多、协调累、门槛模糊",env:"互联网/软件/智能硬件"}
   };
 
   /* ===== 兴趣关键词组（兼容旧推荐逻辑） ===== */
@@ -357,7 +347,7 @@
       var traitStr = traits.length ? "（" + traits.join("、") + "）" : "";
       var profile = CAREER_PROFILES[topName];
       var fitInfo = profile ? "这个方向需要" + (profile.abilities || []).join("、") + "——" + profile.fitDesc : "";
-      return "听你这么说，我感觉到你身上有很明显的" + (traits[0] || "某种") + "特质" + traitStr + "。「" + topName + "」可能和你很合拍——" + fitInfo + "。点开看看它的名片，学什么、毕业干什么、适合什么人，有入门模块可以「尝一口」。" + (recs[0].hasDetail ? "" : "（这个方向暂时只有介绍，入门课程还在建设中）");
+      return "听你这么说，我感觉到你身上有很明显的" + (traits[0] || "某种") + "特质" + traitStr + "。「" + topName + "」可能和你很合拍——" + fitInfo + "。点开看看它的名片，学什么、毕业干什么、适合什么人。";
     }
 
     if (topScore >= 8) {
@@ -467,7 +457,7 @@
   function saveState() { saveCurrentSession(); }
 
   function newChat() {
-    if (chatHistory.length === 0 && currentSid) return;
+
     currentSid = "s" + Date.now();
     chatHistory = []; chatLog = []; viewedCareers = [];
     lastCareer = null; lastCareerHasDetail = false; excludedNames = [];
@@ -608,7 +598,7 @@
     var html = '<div class="rec-title">我挑了这几个方向，点开看看</div><div class="rec-cards">';
     list.forEach(function (r) {
       var m = r.career;
-      var badge = r.hasDetail ? '<span class="rc-badge">有入门课</span>' : '<span class="rc-badge intro">仅介绍</span>';
+      var badge = r.hasDetail ? '<span class="rc-badge">有详情</span>' : '<span class="rc-badge intro">仅介绍</span>';
       html += '<div class="rec-card" data-name="' + esc(m.name) + '" data-detail="' + r.hasDetail + '">' +
         '<div><span class="rc-name">' + esc(m.name) + "</span>" + badge +
         (m.direction ? '<span class="rc-dir">' + esc(m.direction) + "</span>" : "") + "</div>" +
@@ -766,7 +756,7 @@
     if (data._empty) return "抱歉，关于「" + name + "」的详细信息还在准备中。你可以先看看其他职业方向。";
     var text = "你好！我们来聊聊「" + name + "」这个职业。\n\n";
     text += data.summary || "";
-    text += "\n\n你可以问我：这个职业干什么、需要学什么、适合什么人、有什么优缺点、入门课程、学习路线。";
+    text += "\n\n你可以问我：这个职业干什么、需要学什么、适合什么人、有什么优缺点、学习路线。";
     return text;
   }
 
@@ -863,13 +853,13 @@
       if (data.roadmap) return data.roadmap;
       var rm = findRoadmap(data.name);
       if (rm && rm.content) return rm.content;
-      return "学习路线还在准备中。先看看入门课程，尝一口它的味道。";
+      return "学习路线还在准备中。先看看职业介绍和适合什么人。";
     }
     /* 关键词没匹配到，用模糊搜索知识库 */
     var kb = buildCareerKB(data);
     var result = searchKB(q, kb);
     if (result) return result;
-    return "这个问题我还没有准备好答案。你可以问我：\n- 这个职业干什么\n- 需要学什么\n- 适合什么人\n- 有什么优缺点\n- 入门课程有哪些\n- 学习路线是什么\n\n或者换个问法试试？";
+    return "这个问题我还没有准备好答案。你可以问我：\n- 这个职业干什么\n- 需要学什么\n- 适合什么人\n- 有什么优缺点\n- 学习路线是什么\n\n或者换个问法试试？";
   }
 
   function renderModules(mods) {
@@ -896,7 +886,7 @@
         '<div class="rm-title">📚 「' + esc(name) + '」学习路线图</div>' +
         '<div class="md">' + renderMd(rm.content) + "</div></div>";
     } else {
-      box.innerHTML = '<div class="roadmap-box">路线图生产中，敬请期待。先看看名片和入门模块，尝一口它的味道。</div>';
+      box.innerHTML = '<div class="roadmap-box">路线图生产中，敬请期待。先看看职业名片和适合什么人。</div>';
     }
   }
 
