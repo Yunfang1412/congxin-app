@@ -1,6 +1,0 @@
-# 从心 Web Demo 依赖
-# 安装：pip install -r requirements.txt
-fastapi>=0.110
-uvicorn[standard]>=0.27
-pydantic>=2.0
-# 注：sqlite3 为 Python 标准库，无需单独安装
