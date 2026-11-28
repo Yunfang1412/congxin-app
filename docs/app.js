@@ -749,6 +749,46 @@
     return text;
   }
 
+  function buildCareerKB(data) {
+    var kb = [];
+    if (data.summary) kb.push({tags:["介绍","概括","什么","是","职业"], content:data.summary});
+    if (data.jobs) kb.push({tags:["工作","岗位","干什么","做什么","就业","前景","薪资","工资","待遇"], content:data.jobs});
+    if (data.learn) kb.push({tags:["学什么","课程","学习","内容","知识","入门"], content:data.learn});
+    if (data.pros_cons) kb.push({tags:["优点","缺点","好","坏","优劣","利弊","优势","挑战"], content:data.pros_cons});
+    if (data.fit) kb.push({tags:["适合","要求","条件","什么样","人"], content:data.fit});
+    if (data.tips) kb.push({tags:["建议","注意","推荐","报考","提示"], content:data.tips});
+    if (data.modules) data.modules.forEach(function(m) {
+      kb.push({tags:[m.title,"课程","模块","学"], content:"### "+m.title+"\n"+m.content});
+    });
+    if (data.work) kb.push({tags:["工作","主要","做","干什么"], content:data.work});
+    if (data.pros) kb.push({tags:["优势","优点","好"], content:data.pros});
+    if (data.cons) kb.push({tags:["挑战","缺点","坏","难"], content:data.cons});
+    if (data.env) kb.push({tags:["环境","就业","前景","市场"], content:data.env});
+    return kb;
+  }
+
+  function searchKB(q, kb) {
+    var bestScore = 0, bestContent = null;
+    var stopWords = /[\s，。、？！的什么怎吗呢吧啊和与及或了在是有哪些个这那不也都很非常比较挺真确实]/g;
+    var words = q.split(stopWords).filter(function(w){return w.length>=2;});
+    kb.forEach(function(item) {
+      var score = 0;
+      item.tags.forEach(function(tag) {
+        if (q.indexOf(tag) >= 0) score += 3;
+        if (q.length >= 2 && tag.indexOf(q) >= 0) score += 2;
+      });
+      if (q.length >= 2 && item.content.indexOf(q) >= 0) score += 5;
+      words.forEach(function(w) {
+        if (item.content.indexOf(w) >= 0) score += 2;
+        item.tags.forEach(function(tag) {
+          if (tag.indexOf(w) >= 0 || w.indexOf(tag) >= 0) score += 1;
+        });
+      });
+      if (score > bestScore) { bestScore = score; bestContent = item.content; }
+    });
+    return bestScore >= 3 ? bestContent : null;
+  }
+
   function careerAnswer(q, data) {
     if (!data || data._empty) return "抱歉，这个职业的详细信息还在准备中。";
 
@@ -791,7 +831,11 @@
       if (rm && rm.content) return rm.content;
       return "学习路线还在准备中。先看看入门课程，尝一口它的味道。";
     }
-    return "你可以问我：\n- 这个职业干什么\n- 需要学什么\n- 适合什么人\n- 有什么优缺点\n- 入门课程有哪些\n- 学习路线是什么\n\n随便问一个试试？";
+    /* 关键词没匹配到，用模糊搜索知识库 */
+    var kb = buildCareerKB(data);
+    var result = searchKB(q, kb);
+    if (result) return result;
+    return "这个问题我还没有准备好答案。你可以问我：\n- 这个职业干什么\n- 需要学什么\n- 适合什么人\n- 有什么优缺点\n- 入门课程有哪些\n- 学习路线是什么\n\n或者换个问法试试？";
   }
 
   function renderModules(mods) {
