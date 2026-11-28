@@ -546,8 +546,7 @@
     var newBtn = document.getElementById("newChatBtn");
     if (newBtn) {
       newBtn.onclick = newChat;
-      if (chatHistory.length === 0) { newBtn.classList.add("disabled"); }
-      else { newBtn.classList.remove("disabled"); }
+
     }
     chatList.querySelectorAll(".chat-item").forEach(function (item) {
       item.onclick = function () { switchSession(item.dataset.sid); };
