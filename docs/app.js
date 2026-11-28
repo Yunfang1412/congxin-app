@@ -792,6 +792,17 @@
   function careerAnswer(q, data) {
     if (!data || data._empty) return "抱歉，这个职业的详细信息还在准备中。";
 
+    /* 优先查扩展知识库（预设问答） */
+    var displayName = data._displayName || data.name;
+    var careerKB = typeof CAREER_KB !== "undefined" ? CAREER_KB[displayName] : null;
+    if (careerKB) {
+      for (var i = 0; i < careerKB.length; i++) {
+        for (var j = 0; j < careerKB[i].tags.length; j++) {
+          if (q.indexOf(careerKB[i].tags[j]) >= 0) return careerKB[i].a;
+        }
+      }
+    }
+
     if (/干什么|工作|做啥|做什么|内容|职业是|主要做/.test(q)) {
       if (data.jobs) return data.jobs;
       if (data.work) return data.work;
