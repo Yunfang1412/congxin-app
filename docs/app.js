@@ -640,6 +640,13 @@
     return null;
   }
 
+  function findCareer(name) {
+    if (!DATA.careers) return null;
+    for (var i = 0; i < DATA.careers.length; i++)
+      if (DATA.careers[i].name === name) return DATA.careers[i];
+    return null;
+  }
+
   function findRoadmap(name) {
     for (var i = 0; i < DATA.roadmaps.length; i++)
       if (DATA.roadmaps[i].name === name) return DATA.roadmaps[i];
@@ -665,10 +672,13 @@
     document.getElementById("viewCourse").hidden = false;
     document.getElementById("courseTitle").textContent = name;
 
-    /* 获取职业数据：优先用 majorName 找专业数据 */
+    /* 获取职业数据：优先从 careers 查找，再回退到专业数据和 OTHER_CAREERS */
+    var careerData = findCareer(name);
     var m = majorName ? findMajor(majorName) : findMajor(name);
     var intro = OTHER_CAREERS[name];
-    if (m) {
+    if (careerData) {
+      currentCareerData = careerData;
+    } else if (m) {
       currentCareerData = m;
     } else if (intro) {
       currentCareerData = { name: name, summary: intro.summary, work: intro.work, pros: intro.pros, cons: intro.cons, env: intro.env, _intro: true };
@@ -764,6 +774,7 @@
     if (data.pros) kb.push({tags:["优势","优点","好"], content:data.pros});
     if (data.cons) kb.push({tags:["挑战","缺点","坏","难"], content:data.cons});
     if (data.env) kb.push({tags:["环境","就业","前景","市场"], content:data.env});
+    if (data.roadmap) kb.push({tags:["路线","规划","学习路径","怎么学","阶段","步骤"], content:data.roadmap});
     return kb;
   }
 
@@ -838,6 +849,7 @@
       return "建议信息还在准备中。";
     }
     if (/路线|规划|学习路径|怎么学/.test(q)) {
+      if (data.roadmap) return data.roadmap;
       var rm = findRoadmap(data.name);
       if (rm && rm.content) return rm.content;
       return "学习路线还在准备中。先看看入门课程，尝一口它的味道。";
@@ -884,7 +896,7 @@
     if (!fpArea || !fpList) return;
     if (!viewedCareers.length) { fpArea.hidden = true; return; }
     fpList.innerHTML = viewedCareers.map(function (name) {
-      var hasDetail = !!findMajor(name);
+      var hasDetail = !!findCareer(name) || !!findMajor(name);
       return '<span class="fp-item" data-name="' + esc(name) + '" data-detail="' + hasDetail + '">' + esc(name) + "</span>";
     }).join("");
     fpArea.hidden = false;
@@ -986,7 +998,7 @@
       html += '<div class="sidebar-subcat" data-cat="' + esc(cat) + '">' + esc(cat) + '<span class="cat-arrow">▼</span></div>';
       html += '<div class="cat-items collapsed" data-cat="' + esc(cat) + '">';
       CAREER_CATEGORIES[cat].forEach(function (career) {
-        var hasDetail = !!findMajor(career.major) || !!OTHER_CAREERS[career.name];
+        var hasDetail = !!findCareer(career.name) || !!findMajor(career.major) || !!OTHER_CAREERS[career.name];
         html += '<div class="sidebar-item" data-name="' + esc(career.name) + '" data-major="' + esc(career.major || "") + '" data-detail="' + hasDetail + '">' +
           esc(career.name) + '<span class="si-badge">' + (hasDetail ? "📖" : "📝") + '</span></div>';
       });
