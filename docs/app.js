@@ -35,6 +35,130 @@
     });
   }
 
+  /* ===== 职业能力画像库（每个职业的完整能力需求，Agent 据此推导） ===== */
+  var CAREER_PROFILES = {
+    "计算机科学与技术": {
+      traits: ["逻辑分析型","探索发现型"],
+      abilities: ["逻辑思维","抽象建模","系统设计","耐心调试"],
+      interests: ["编程","代码","算法","解谜","计算机","电脑","软件","技术","逻辑","数据结构","程序","开发","黑客","debug","修bug"],
+      fitDesc: "喜欢用逻辑解决问题、对「怎么让机器按人的意图工作」好奇"
+    },
+    "软件工程": {
+      traits: ["逻辑分析型","社交沟通型"],
+      abilities: ["逻辑思维","团队协作","项目规划","沟通表达"],
+      interests: ["编程","开发","软件","项目","团队","协作","工程","架构","代码","系统","做产品","做app","做应用","工程化"],
+      fitDesc: "喜欢做东西、也愿意跟人一起把东西做出来"
+    },
+    "人工智能": {
+      traits: ["逻辑分析型","探索发现型","数据钻研型"],
+      abilities: ["数学建模","数据分析","逻辑思维","持续学习"],
+      interests: ["ai","AI","人工智能","机器学习","深度学习","算法","数据","模型","训练","神经网络","智能","让机器学习","识别","自动"],
+      fitDesc: "对「怎么让机器学会判断」好奇、不怕数学"
+    },
+    "会计学": {
+      traits: ["数据钻研型","逻辑分析型"],
+      abilities: ["细心严谨","数字敏感","规范意识","逻辑核对"],
+      interests: ["数字","账","表格","记账","财务","核对","整理","规范","准确","细心","报表","凭证","算账","明细","审计","严谨"],
+      fitDesc: "做事细心、对数字敏感、喜欢有规有矩"
+    },
+    "金融学": {
+      traits: ["数据钻研型","商业决策型"],
+      abilities: ["数量分析","风险判断","决策思维","市场敏感"],
+      interests: ["金融","投资","股票","基金","理财","市场","经济","风险","货币","证券","利率","银行","钱生钱","买卖","行情"],
+      fitDesc: "对「钱怎么生钱」好奇、能承受不确定性"
+    },
+    "机械工程": {
+      traits: ["动手实践型","逻辑分析型"],
+      abilities: ["空间想象","动手能力","机械制图","物理直觉"],
+      interests: ["机械","机器","零件","制造","拆","装","修","车","工具","设备","机器人","3d","齿轮","发动机","力学","加工","数控"],
+      fitDesc: "喜欢拆装东西、对「力怎么变成运动」好奇"
+    },
+    "土木工程": {
+      traits: ["动手实践型","逻辑分析型"],
+      abilities: ["空间想象","结构计算","实地勘测","绘图"],
+      interests: ["建筑","土木","施工","结构","桥梁","道路","房子","工程","测绘","设计图","混凝土","钢筋","建造","造价","基建"],
+      fitDesc: "喜欢看建筑、对「东西怎么站住不倒」好奇"
+    },
+    "电子信息工程": {
+      traits: ["动手实践型","逻辑分析型","探索发现型"],
+      abilities: ["电路分析","信号处理","动手实验","系统调试"],
+      interests: ["电子","电路","信号","通信","芯片","硬件","单片机","嵌入式","射频","天线","焊","电","频率","蓝牙","wifi","物联网"],
+      fitDesc: "喜欢捣鼓电路、对「信号怎么传信息」好奇"
+    },
+    "数据分析师": {
+      traits: ["数据钻研型","逻辑分析型","探索发现型"],
+      abilities: ["统计分析","编程能力","数据可视化","商业洞察"],
+      interests: ["数据","统计","分析","表格","图表","规律","趋势","sql","python","报表","挖掘","可视化","看板","大数据"],
+      fitDesc: "喜欢从数据里找规律、用数据说话"
+    },
+    "研究员": {
+      traits: ["探索发现型","逻辑分析型"],
+      abilities: ["深度思考","文献阅读","实验设计","论文写作"],
+      interests: ["研究","探索","发现","为什么","好奇","学习","阅读","实验","理论","未知","深挖","钻研","科研","学术"],
+      fitDesc: "好奇心强、愿意深挖一个问题"
+    },
+    "设计师": {
+      traits: ["创造表达型"],
+      abilities: ["审美能力","创意思维","用户同理心","工具熟练"],
+      interests: ["设计","美","审美","创意","画画","ui","品牌","排版","色彩","视觉","插画","好看","好看的设计","界面"],
+      fitDesc: "对美敏感、喜欢用视觉解决问题"
+    },
+    "摄影师": {
+      traits: ["创造表达型","探索发现型"],
+      abilities: ["审美能力","观察力","技术操作","后期处理"],
+      interests: ["摄影","拍照","镜头","光影","构图","记录","表达","美","画面","瞬间","快门","修图","街拍"],
+      fitDesc: "喜欢用镜头记录世界、对光影敏感"
+    },
+    "产品经理": {
+      traits: ["社交沟通型","商业决策型","探索发现型"],
+      abilities: ["需求洞察","沟通协调","优先级判断","文档表达"],
+      interests: ["产品","需求","用户","体验","规划","协调","沟通","项目","设计","商业","做产品","琢磨用户","用户调研","原型"],
+      fitDesc: "喜欢琢磨「用户要什么」、能在多方之间找平衡"
+    },
+    "运营": {
+      traits: ["社交沟通型","商业决策型","数据钻研型"],
+      abilities: ["活动策划","内容创作","数据分析","执行力"],
+      interests: ["运营","活动","内容","社群","增长","拉新","留存","转化","策划","营销","搞活动","写文案","粉丝"],
+      fitDesc: "喜欢做活动、爱琢磨「怎么让更多人用起来」"
+    },
+    "销售": {
+      traits: ["社交沟通型","商业决策型"],
+      abilities: ["沟通表达","关系建立","抗压能力","谈判技巧"],
+      interests: ["销售","买卖","客户","谈判","说服","沟通","交友","赚钱","业务","推广","成交","跑业务","谈合作"],
+      fitDesc: "喜欢跟人打交道、不怕被拒绝、享受成交的快感"
+    },
+    "教师": {
+      traits: ["帮助服务型","社交沟通型"],
+      abilities: ["表达能力","耐心","知识组织","情绪管理"],
+      interests: ["教","教书","讲课","辅导","传授","知识","帮助","耐心","关心","培养","分享","备课","教育"],
+      fitDesc: "喜欢把知识讲明白、享受帮助别人成长"
+    },
+    "护士": {
+      traits: ["帮助服务型","动手实践型"],
+      abilities: ["细心操作","情绪稳定","体力耐力","快速反应"],
+      interests: ["护理","照顾","帮助","关心","病人","健康","医疗","耐心","细心","责任","救人","输液","换药"],
+      fitDesc: "想直接帮助人、细心、能扛住压力"
+    },
+    "心理咨询师": {
+      traits: ["帮助服务型","探索发现型"],
+      abilities: ["倾听共情","洞察力","情绪管理","专业方法"],
+      interests: ["心理","倾听","帮助","情绪","关系","理解","共情","谈话","陪伴","洞察","内心","感受","开导"],
+      fitDesc: "善于倾听、对人的内心世界好奇"
+    },
+    "公务员": {
+      traits: ["帮助服务型","社交沟通型","数据钻研型"],
+      abilities: ["文字表达","规则执行","协调能力","耐心细致"],
+      interests: ["公务","公共","服务","政府","文字","材料","协调","稳定","规范","管理","体制","办事","写材料","基层"],
+      fitDesc: "做事规范、愿意服务公众、追求稳定"
+    },
+    "厨师": {
+      traits: ["动手实践型","创造表达型"],
+      abilities: ["味觉嗅觉","火候控制","创新菜品","体力耐力"],
+      interests: ["做菜","烹饪","美食","味道","厨房","食材","调味","火","刀","创意菜","好吃","料理","炒","烘焙"],
+      fitDesc: "喜欢做菜、对味道敏感、享受创造美味"
+    }
+  };
+
   /* ===== 其他职业介绍（无入门课程，只有概览） ===== */
   var OTHER_CAREERS = {
     "数据分析师": {summary:"从海量数据中挖掘规律、支撑决策的职业",work:"用 SQL/Python 处理数据，做报表、看板、预测模型，帮团队用数据说话",pros:"需求大、薪资好、跨行业通用",cons:"要持续学新工具、有时清洗数据很枯燥",env:"互联网/金融/零售/政务都需要，远程机会多"},
@@ -108,23 +232,57 @@
     var pool = (allCareers || []).concat(majors || []);
     var scored = pool.map(function (c) {
       var name = c.name;
-      /* 排除已推荐过的 */
       if (exclude.indexOf(name) >= 0) return { score: -999, career: c, hasDetail: !!(c.learn || c.modules), reason: "" };
       var score = 0;
       var reasonParts = [];
-      /* 天赋推导得分（修复：用反向表 CAREER_TRAITS 查找） */
-      var ct = CAREER_TRAITS[name] || (c.traits || []);
+      var profile = CAREER_PROFILES[name];
+
+      /* 1. 天赋特质匹配（权重 8）—— 用画像 traits + 兼容旧 CAREER_TRAITS */
+      var profileTraits = (profile && profile.traits) ? profile.traits : (CAREER_TRAITS[name] || c.traits || []);
       var matchedTraits = [];
       for (var i = 0; i < traits.length; i++) {
-        if (ct.indexOf(traits[i]) >= 0) { score += 8; matchedTraits.push(traits[i]); }
+        if (profileTraits.indexOf(traits[i]) >= 0) { score += 8; matchedTraits.push(traits[i]); }
       }
       if (matchedTraits.length) reasonParts.push("你展现了「" + matchedTraits.join("、") + "」特质");
-      /* 关键词匹配得分 */
+
+      /* 2. 职业兴趣关键词匹配（权重 5）—— 用户输入直接命中职业画像的兴趣词 */
+      if (profile && profile.interests) {
+        var matchedKw = [];
+        for (var i2 = 0; i2 < profile.interests.length; i2++) {
+          var kw = profile.interests[i2];
+          if (text.toLowerCase().indexOf(kw.toLowerCase()) >= 0) { score += 5; matchedKw.push(kw); }
+        }
+        if (matchedKw.length) reasonParts.push("你提到的「" + matchedKw.slice(0, 3).join("、") + "」和这个方向直接相关");
+      }
+
+      /* 3. 能力画像匹配（权重 3）—— 用画像 abilities 做软匹配 */
+      if (profile && profile.abilities) {
+        var abilityKw = {
+          "逻辑思维":["逻辑","推理","分析","思考","动脑"],"审美能力":["美","审美","好看","漂亮","设计","色彩"],
+          "沟通表达":["沟通","表达","说话","聊天","讲","说"],"动手能力":["动手","做","拆","装","修","操作","实干"],
+          "细心严谨":["细心","认真","仔细","严谨","准确","一丝不苟"],"数字敏感":["数字","算","计算","数学","数"],
+          "空间想象":["空间","立体","三维","想象","图形","结构"],"创意思维":["创意","创新","点子","灵感","想象"],
+          "团队协作":["团队","合作","协作","一起","配合"],"风险判断":["风险","不确定","权衡","利弊","得失"],
+          "需求洞察":["需求","用户要什么","痛点","琢磨用户"],"倾听共情":["倾听","听","理解","共情","感同身受"],
+          "味觉嗅觉":["味道","闻","尝","香","好吃"],"观察能力":["观察","看","留意","注意到","细节"],
+          "表达能力":["讲","说","表达","写","描述"],"耐心":["耐心","坚持","不急","慢慢来"]
+        };
+        var matchedAbi = [];
+        for (var a = 0; a < profile.abilities.length; a++) {
+          var abi = profile.abilities[a];
+          var akws = abilityKw[abi] || [];
+          for (var a2 = 0; a2 < akws.length; a2++) {
+            if (text.indexOf(akws[a2]) >= 0) { score += 3; matchedAbi.push(abi); break; }
+          }
+        }
+        if (matchedAbi.length) reasonParts.push("你具备「" + matchedAbi.slice(0, 2).join("、") + "」的潜质");
+      }
+
+      /* 4. 兼容旧关键词匹配 */
       var mi = MAJOR_INTEREST[name] || [];
-      var matchedGroups = [];
-      for (var j = 0; j < mi.length; j++) { if (hits[mi[j]]) { score += 5; matchedGroups.push(mi[j]); } }
-      if (matchedGroups.length) reasonParts.push("你的兴趣和「" + matchedGroups.join("、") + "」相关");
-      /* 文档直接命中 */
+      for (var j = 0; j < mi.length; j++) { if (hits[mi[j]]) score += 5; }
+
+      /* 5. 文档直接命中 */
       var doc = (name||"") + (c.direction||"") + (c.summary||"") + (c.fit||"");
       for (var g in INTEREST_GROUPS) {
         var kws = INTEREST_GROUPS[g];
@@ -132,17 +290,21 @@
           if (text.indexOf(kws[k]) >= 0 && doc.indexOf(kws[k]) >= 0) score += 2;
         }
       }
-      /* 中文单字兜底 */
+
+      /* 6. 中文单字兜底 */
       for (var m = 0; m < text.length; m++) {
         var ch = text[m];
         if (ch >= "\u4e00" && ch <= "\u9fff" && (c.summary||"").indexOf(ch) >= 0) score += 1;
       }
+
       /* 生成推荐理由 */
-      var reason = reasonParts.join("，");
+      var reason = reasonParts.join("；");
       if (!reason) {
-        if (score > 0) reason = "你的描述中和这个方向有些关联";
+        if (profile && profile.fitDesc) reason = profile.fitDesc;
+        else if (score > 0) reason = "你的描述中和这个方向有些关联";
         else reason = "一个值得了解的方向";
       }
+
       return { score: score, career: c, hasDetail: !!(c.learn || c.modules), reason: reason };
     });
     scored.sort(function (a, b) {
@@ -181,11 +343,15 @@
 
     if (topScore >= 16) {
       var traitStr = traits.length ? "（" + traits.join("、") + "）" : "";
-      return "听你这么说，我感觉到你身上有很明显的" + (traits[0] || "某种") + "特质" + traitStr + "。「" + topName + "」可能和你很合拍——点开看看它的名片，学什么、毕业干什么、适合什么人，有入门模块可以「尝一口」。" + (recs[0].hasDetail ? "" : "（这个方向暂时只有介绍，入门课程还在建设中）");
+      var profile = CAREER_PROFILES[topName];
+      var fitInfo = profile ? "这个方向需要" + (profile.abilities || []).join("、") + "——" + profile.fitDesc : "";
+      return "听你这么说，我感觉到你身上有很明显的" + (traits[0] || "某种") + "特质" + traitStr + "。「" + topName + "」可能和你很合拍——" + fitInfo + "。点开看看它的名片，学什么、毕业干什么、适合什么人，有入门模块可以「尝一口」。" + (recs[0].hasDetail ? "" : "（这个方向暂时只有介绍，入门课程还在建设中）");
     }
 
     if (topScore >= 8) {
-      return "你说的我大概懂一点，感觉「" + topName + "」可能对你有感觉。我挑了几个方向给你对比着看，点开名片感受一下，有没有哪个让你眼前一亮？要是觉得「好像不太对」，告诉我，我换个方向继续找。";
+      var profile2 = CAREER_PROFILES[topName];
+      var fitInfo2 = profile2 ? profile2.fitDesc : "";
+      return "你说的我大概懂一点，感觉「" + topName + "」可能对你有感觉" + (fitInfo2 ? "——" + fitInfo2 : "") + "。我挑了几个方向给你对比着看，点开名片感受一下，有没有哪个让你眼前一亮？要是觉得「好像不太对」，告诉我，我换个方向继续找。";
     }
 
     return "先给你看看「" + topName + "」和其他几个方向。你点开看看，要是觉得「好像有点意思」就告诉我，要是「没感觉」也直接说——我继续帮你找。";
