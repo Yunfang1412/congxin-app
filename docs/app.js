@@ -540,7 +540,7 @@
       var active = s.id === currentSid ? " active" : "";
       var title = s.title || "新对话";
       if (title.length > 16) title = title.slice(0, 16) + "…";
-      html += '<div class="sidebar-item chat-item' + active + '" data-sid="' + esc(s.id) + '">' + esc(title) + '<span class="chat-del" data-sid="' + esc(s.id) + '">×</span></div>';
+      html += '<div class="sidebar-item chat-item' + active + '" data-sid="' + esc(s.id) + '"><span class="chat-del" data-sid="' + esc(s.id) + '">×</span>' + esc(title) + '</div>';
     });
     chatList.innerHTML = html;
     var newBtn = document.getElementById("newChatBtn");
@@ -947,6 +947,8 @@
       DATA = d;
       sendBtn.addEventListener("click", send);
       msgInput.addEventListener("keydown", function (e) { if (e.key === "Enter") send(); });
+      var clearChatBtn = document.getElementById("clearChatBtn");
+      if (clearChatBtn) clearChatBtn.addEventListener("click", newChat);
 
       /* 快捷标签点击 */
       document.querySelectorAll(".qt-tag").forEach(function (tag) {

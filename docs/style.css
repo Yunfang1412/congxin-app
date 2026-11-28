@@ -393,8 +393,8 @@ body {
 }
 .cq-btn:hover { border-color: var(--accent); color: var(--accent-deep); background: var(--accent-soft); }
 .chat-del {
-  margin-left: auto; color: var(--ink-soft); font-size: 14px;
-  opacity: 0; transition: opacity .15s; cursor: pointer; padding: 0 4px;
+  margin-right: 6px; color: var(--ink-soft); font-size: 14px;
+  opacity: 0; transition: opacity .15s; cursor: pointer; padding: 0 2px;
 }
 .chat-item:hover .chat-del { opacity: 0.6; }
 .chat-del:hover { opacity: 1; color: #e74c3c; }
@@ -404,6 +404,12 @@ body {
   border-radius: 12px; cursor: pointer; transition: all .15s;
 }
 .course-clear-btn:hover { color: #e74c3c; border-color: #e74c3c; }
+.btn-clear-chat {
+  padding: 11px 14px; border: 1px solid var(--line); border-radius: 22px;
+  background: var(--card); color: var(--ink-soft); font-size: 15px; cursor: pointer;
+  transition: all .18s; margin-left: 6px;
+}
+.btn-clear-chat:hover { color: #e74c3c; border-color: #e74c3c; }
 #courseSendBtn {
   padding: 11px 24px; border: none; border-radius: 22px;
   background: var(--accent); color: #fff; font-size: 15px; cursor: pointer;
