@@ -293,7 +293,20 @@ body {
 
 /* 探索足迹 */
 .footprint-area { padding: 8px 4px; }
-.fp-title { font-size: 13px; color: var(--ink-soft); margin-bottom: 8px; }
+.fp-header {
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  margin-bottom: 8px; user-select: none;
+}
+.fp-title { font-size: 13px; color: var(--ink-soft); }
+.fp-clear {
+  margin-left: auto; background: none; border: 1px solid var(--line);
+  color: var(--ink-soft); font-size: 11px; padding: 2px 8px;
+  border-radius: 10px; cursor: pointer; transition: all .15s;
+}
+.fp-clear:hover { color: var(--accent-deep); border-color: var(--accent); }
+.fp-toggle { font-size: 10px; color: var(--ink-soft); transition: transform .2s; }
+.footprint-area.collapsed .fp-toggle { transform: rotate(-90deg); }
+.footprint-area.collapsed .fp-list { display: none; }
 .fp-list { display: flex; flex-wrap: wrap; gap: 8px; }
 .fp-item {
   background: var(--accent-soft); border: 1px solid var(--accent);

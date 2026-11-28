@@ -611,6 +611,24 @@
         showDetail(item.dataset.name, item.dataset.detail === "true");
       });
     });
+    /* 清除足迹 */
+    var fpClear = document.getElementById("fpClear");
+    if (fpClear) {
+      fpClear.onclick = function (e) {
+        e.stopPropagation();
+        viewedCareers = [];
+        saveState();
+        fpArea.hidden = true;
+      };
+    }
+    /* 折叠/展开 */
+    var fpHeader = document.getElementById("fpHeader");
+    if (fpHeader) {
+      fpHeader.onclick = function (e) {
+        if (e.target.classList.contains("fp-clear")) return;
+        fpArea.classList.toggle("collapsed");
+      };
+    }
   }
 
   /* 侧边栏职业分类 */
@@ -630,8 +648,8 @@
     if (!list) return;
     var html = "";
     for (var cat in CAREER_CATEGORIES) {
-      html += '<div class="sidebar-cat" data-cat="' + esc(cat) + '">' + esc(cat) + '<span class="cat-arrow">▼</span></div>';
-      html += '<div class="cat-items" data-cat="' + esc(cat) + '">';
+      html += '<div class="sidebar-cat collapsed" data-cat="' + esc(cat) + '">' + esc(cat) + '<span class="cat-arrow">▼</span></div>';
+      html += '<div class="cat-items collapsed" data-cat="' + esc(cat) + '">';
       CAREER_CATEGORIES[cat].forEach(function (name) {
         var hasDetail = !!findMajor(name);
         html += '<div class="sidebar-item" data-name="' + esc(name) + '" data-detail="' + hasDetail + '">' +
@@ -690,58 +708,37 @@
         document.getElementById("viewMain").hidden = false;
       });
 
-      /* 恢复上次状态 */
+      /* 恢复上次状态：新对话 + 提示上次位置 */
       var saved = loadState();
-      if (saved && saved.chatLog && saved.chatLog.length) {
-        chatHistory = saved.chatHistory || [];
-        chatLog = saved.chatLog || [];
+      if (saved) {
         viewedCareers = saved.viewedCareers || [];
         lastCareer = saved.lastCareer || null;
         lastCareerHasDetail = saved.lastCareerHasDetail || false;
-        /* 恢复对话到界面（不重复记录 chatLog） */
-        chatLog.forEach(function (entry) {
-          var div = document.createElement("div");
-          div.className = "msg " + entry.who;
-          var av = entry.who === "agent"
-            ? '<div class="avatar"><img src="./avatar.svg?v=2" class="avatar-img" alt="从心"></div>'
-            : '<div class="avatar">你</div>';
-          div.innerHTML = av + '<div class="bubble">' + esc(entry.text) + "</div>";
-          chatArea.appendChild(div);
-        });
-        chatArea.scrollTop = chatArea.scrollHeight;
-        /* 重新推荐最后一轮的结果 */
-        if (chatHistory.length) {
-          var fullText = chatHistory.join(" ");
-          var allCareers = Object.keys(OTHER_CAREERS).map(function (name) {
-            var c = OTHER_CAREERS[name];
-            return { name: name, summary: c.summary, direction: "其他职业", _intro: c };
+        chatHistory = saved.chatHistory || [];
+        chatLog = saved.chatLog || [];
+      }
+      /* 始终以新对话开始 */
+      addMsg(WELCOME, "agent");
+      /* 提示上次探索位置 */
+      if (lastCareer) {
+        var resumeBar = document.getElementById("resumeBar");
+        var resumeName = document.getElementById("resumeName");
+        var resumeBtn = document.getElementById("resumeBtn");
+        var resumeDismiss = document.getElementById("resumeDismiss");
+        if (resumeBar && resumeName && resumeBtn) {
+          resumeName.textContent = lastCareer;
+          resumeBar.hidden = false;
+          resumeBtn.addEventListener("click", function () {
+            document.getElementById("viewMain").hidden = true;
+            document.getElementById("viewCourse").hidden = false;
+            showDetail(lastCareer, lastCareerHasDetail);
           });
-          var recs = recommend(fullText, DATA.majors, allCareers);
-          renderRecs(recs);
-        }
-        /* 显示继续学习入口 */
-        if (lastCareer) {
-          var resumeBar = document.getElementById("resumeBar");
-          var resumeName = document.getElementById("resumeName");
-          var resumeBtn = document.getElementById("resumeBtn");
-          var resumeDismiss = document.getElementById("resumeDismiss");
-          if (resumeBar && resumeName && resumeBtn) {
-            resumeName.textContent = lastCareer;
-            resumeBar.hidden = false;
-            resumeBtn.addEventListener("click", function () {
-              document.getElementById("viewMain").hidden = true;
-              document.getElementById("viewCourse").hidden = false;
-              showDetail(lastCareer, lastCareerHasDetail);
-            });
-            if (resumeDismiss) {
-              resumeDismiss.addEventListener("click", function () { resumeBar.hidden = true; });
-            }
+          if (resumeDismiss) {
+            resumeDismiss.addEventListener("click", function () { resumeBar.hidden = true; });
           }
         }
-        renderFootprint();
-      } else {
-        addMsg(WELCOME, "agent");
       }
+      renderFootprint();
       msgInput.focus();
     })
     .catch(function (e) {
