@@ -917,42 +917,64 @@
   var CAREER_CATEGORIES = {
     "💻 计算机与信息技术": [
       {name:"软件工程师",major:"软件工程"},
+      {name:"前端开发工程师",major:"软件工程"},
+      {name:"后端开发工程师",major:"软件工程"},
+      {name:"全栈工程师",major:"软件工程"},
       {name:"网络运维工程师",major:"计算机科学与技术"},
       {name:"算法工程师",major:"人工智能"},
       {name:"AI应用开发工程师",major:"人工智能"},
       {name:"数据分析师",major:"人工智能"},
-      {name:"嵌入式工程师",major:"电子信息工程"}
+      {name:"嵌入式工程师",major:"电子信息工程"},
+      {name:"测试工程师",major:"软件工程"},
+      {name:"DevOps工程师",major:"计算机科学与技术"},
+      {name:"数据库管理员",major:"计算机科学与技术"},
+      {name:"信息安全工程师",major:"计算机科学与技术"},
+      {name:"云计算工程师",major:"计算机科学与技术"},
+      {name:"大数据工程师",major:"人工智能"},
+      {name:"技术支持工程师",major:"计算机科学与技术"}
     ],
     "💰 金融与财务": [
       {name:"会计师",major:"会计学"},
       {name:"审计师",major:"会计学"},
-      {name:"金融分析师",major:"金融学"}
+      {name:"金融分析师",major:"金融学"},
+      {name:"财务经理",major:"会计学"},
+      {name:"税务专员",major:"会计学"},
+      {name:"风险控制专员",major:"金融学"},
+      {name:"投资顾问",major:"金融学"},
+      {name:"信贷专员",major:"金融学"}
     ],
     "⚙️ 工程与制造": [
       {name:"机械工程师",major:"机械工程"},
-      {name:"土木工程师",major:"土木工程"}
+      {name:"土木工程师",major:"土木工程"},
+      {name:"电气工程师",major:"电子信息工程"},
+      {name:"化工工程师",major:null},
+      {name:"质量工程师",major:"机械工程"},
+      {name:"工艺工程师",major:"机械工程"},
+      {name:"设备工程师",major:"机械工程"},
+      {name:"汽车工程师",major:"机械工程"}
     ],
     "📊 数据与研究": [
       {name:"数据分析师",major:"人工智能"},
-      {name:"研究员",major:"人工智能"}
+      {name:"数据科学家",major:"人工智能"},
+      {name:"市场分析师",major:null},
+      {name:"用户研究分析师",major:null}
     ],
     "🎨 创艺与设计": [
-      {name:"设计师",major:null},
-      {name:"摄影师",major:null}
+      {name:"UI/UX设计师",major:null},
+      {name:"平面设计师",major:null},
+      {name:"工业设计师",major:null},
+      {name:"动画设计师",major:null},
+      {name:"游戏设计师",major:null}
     ],
     "📈 商业与管理": [
       {name:"产品经理",major:null},
       {name:"运营专员",major:null},
-      {name:"销售代表",major:null}
-    ],
-    "🤝 社会服务": [
-      {name:"教师",major:null},
-      {name:"护士",major:null},
-      {name:"心理咨询师",major:null},
-      {name:"公务员",major:null}
-    ],
-    "🍳 生活与美食": [
-      {name:"厨师",major:null}
+      {name:"销售代表",major:null},
+      {name:"市场专员",major:null},
+      {name:"人力资源专员",major:null},
+      {name:"项目经理",major:null},
+      {name:"供应链管理",major:null},
+      {name:"电商运营",major:null}
     ]
   };
 
