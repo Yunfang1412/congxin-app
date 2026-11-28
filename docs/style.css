@@ -38,16 +38,32 @@ body {
 
 /* 顶栏 */
 .topbar {
-  padding: 22px 4px 14px;
+  padding: 14px 4px 10px;
   border-bottom: 1px solid var(--line);
 }
-.brand { display: flex; align-items: baseline; gap: 10px; }
-.logo {
-  font-size: 26px; font-weight: 800; color: var(--accent-deep);
-  letter-spacing: 2px;
+.brand { display: flex; align-items: center; gap: 8px; }
+.logo-img { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; }
+.logo-text { font-size: 22px; font-weight: 800; color: var(--accent-deep); letter-spacing: 2px; }
+.tag { font-size: 13px; color: var(--ink-soft); }
+
+/* 继续学习栏 */
+.resume-bar {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--accent-soft); border-radius: 10px;
+  padding: 8px 14px; margin: 10px 4px 0; font-size: 14px; color: var(--ink);
 }
-.tag { font-size: 14px; color: var(--ink-soft); }
-.subtitle { font-size: 13px; color: var(--ink-soft); margin-top: 6px; }
+.resume-bar strong { color: var(--accent-deep); }
+.btn-resume {
+  background: var(--accent); color: #fff; border: none;
+  padding: 5px 14px; border-radius: 16px; font-size: 13px; cursor: pointer;
+  transition: background .18s;
+}
+.btn-resume:hover { background: var(--accent-deep); }
+.btn-dismiss {
+  margin-left: auto; background: none; border: none; font-size: 18px;
+  color: var(--ink-soft); cursor: pointer; line-height: 1;
+}
+.btn-dismiss:hover { color: var(--accent-deep); }
 
 /* 对话区 */
 .chat-area {
@@ -64,8 +80,9 @@ body {
   width: 34px; height: 34px; border-radius: 50%;
   background: var(--accent); color: #fff;
   display: flex; align-items: center; justify-content: center;
-  font-size: 16px; font-weight: 700; flex-shrink: 0;
+  font-size: 16px; font-weight: 700; flex-shrink: 0; overflow: hidden;
 }
+.avatar-img { width: 100%; height: 100%; border-radius: 50%; }
 .msg.user .avatar { background: var(--ink-soft); }
 .bubble {
   max-width: 78%;

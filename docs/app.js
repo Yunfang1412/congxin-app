@@ -4,14 +4,14 @@
 
   /* ===== 天赋特质关键词库 ===== */
   var TRAIT_KW = {
-    "逻辑分析型": ["魔方","数独","逻辑","推理","谜题","棋","数学","算法","解谜","编程","代码","分析","钻研","琢磨","原理","规律"],
-    "创造表达型": ["画画","绘画","设计","音乐","创作","写故事","拍视频","摄影","艺术","手工","创意","美","审美","编曲","写作"],
-    "社交沟通型": ["聊天","交友","组织","活动","团队","演讲","辩论","主持","社交","沟通","协调","带人","聚会","朋友"],
-    "动手实践型": ["拆","装","修","做","实验","制造","加工","搭建","动手","操作","机器","车","工具","焊接","拼"],
-    "数据钻研型": ["数据","表格","统计","数字","记账","整理","分类","归纳","调查","考证","报表","明细","核对"],
-    "帮助服务型": ["帮助","教","照顾","辅导","志愿","公益","服务","护理","咨询","倾听","陪伴","耐心","关心"],
-    "商业决策型": ["买卖","创业","投资","理财","管理","决策","谈判","营销","推广","赚钱","生意","市场","竞争"],
-    "探索发现型": ["好奇","探索","发现","旅行","阅读","学习","尝试","体验","未知","为什么","新鲜","观察","思考"]
+    "逻辑分析型": ["魔方","数独","逻辑","推理","谜题","棋","数学","算法","解谜","编程","代码","分析","钻研","琢磨","原理","规律","打游戏","游戏","策略","桌游","下棋","解密","破案"],
+    "创造表达型": ["画画","绘画","设计","音乐","创作","写故事","拍视频","摄影","艺术","手工","创意","美","审美","编曲","写作","写日记","唱歌","弹琴","剪纸","折纸","编","拍"],
+    "社交沟通型": ["聊天","交友","组织","活动","团队","演讲","辩论","主持","社交","沟通","协调","带人","聚会","朋友","说话","分享","认识人","打交道","带团队"],
+    "动手实践型": ["拆","装","修","做","实验","制造","加工","搭建","动手","操作","机器","车","工具","焊接","拼","做饭","烹饪","运动","跑步","健身","diy","做模型","种花","养花"],
+    "数据钻研型": ["数据","表格","统计","数字","记账","整理","分类","归纳","调查","考证","报表","明细","核对","收集","记录","清单","盘点","梳理"],
+    "帮助服务型": ["帮助","教","照顾","辅导","志愿","公益","服务","护理","咨询","倾听","陪伴","耐心","关心","帮忙","养宠物","志愿者","支教","捐款"],
+    "商业决策型": ["买卖","创业","投资","理财","管理","决策","谈判","营销","推广","赚钱","生意","市场","竞争","炒股","基金","做生意","摆摊","开店","倒卖"],
+    "探索发现型": ["好奇","探索","发现","旅行","阅读","学习","尝试","体验","未知","为什么","新鲜","观察","思考","看书","纪录片","科普","旅游","逛博物馆","逛展","历史"]
   };
 
   /* ===== 特质→职业方向映射 ===== */
@@ -401,17 +401,45 @@
   /* ===== 全局状态 ===== */
   var DATA = null;
   var excludedNames = [];
+  var viewedCareers = [];
+  var chatLog = [];
+  var lastCareer = null;
+  var lastCareerHasDetail = false;
   var chatArea = document.getElementById("chatArea");
   var recArea = document.getElementById("recArea");
   var detailArea = document.getElementById("detailArea");
   var msgInput = document.getElementById("msgInput");
   var sendBtn = document.getElementById("sendBtn");
 
+  /* localStorage 持久化 */
+  var STORAGE_KEY = "congxin_state_v1";
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        chatHistory: chatHistory,
+        chatLog: chatLog,
+        viewedCareers: viewedCareers,
+        lastCareer: lastCareer,
+        lastCareerHasDetail: lastCareerHasDetail
+      }));
+    } catch (e) {}
+  }
+  function loadState() {
+    try {
+      var s = localStorage.getItem(STORAGE_KEY);
+      if (s) return JSON.parse(s);
+    } catch (e) {}
+    return null;
+  }
+
   function addMsg(text, who) {
     var d = document.createElement("div");
     d.className = "msg " + who;
-    d.innerHTML = '<div class="avatar">' + (who === "agent" ? "心" : "你") + "</div>" +
-      '<div class="bubble">' + esc(text) + "</div>";
+    var avatarHtml = who === "agent"
+      ? '<div class="avatar"><img src="./avatar.svg" class="avatar-img" alt="从心"></div>'
+      : '<div class="avatar">你</div>';
+    d.innerHTML = avatarHtml + '<div class="bubble">' + esc(text) + "</div>";
+    chatLog.push({ text: text, who: who });
     chatArea.appendChild(d);
     chatArea.scrollTop = chatArea.scrollHeight;
   }
@@ -436,6 +464,7 @@
     addMsg(reply, "agent");
     renderRecs(recs);
     sendBtn.disabled = false;
+    saveState();
   }
 
   function renderRecs(list) {
@@ -494,6 +523,11 @@
 
   function showDetail(name, hasDetail) {
     detailArea.hidden = false;
+    /* 保存查看记录到 localStorage */
+    if (viewedCareers.indexOf(name) < 0) viewedCareers.push(name);
+    lastCareer = name;
+    lastCareerHasDetail = hasDetail;
+    saveState();
     var m = findMajor(name);
     var intro = OTHER_CAREERS[name];
 
@@ -561,12 +595,63 @@
   }
 
   /* ===== 初始化 ===== */
+  var WELCOME = "你好呀，我是「从心 Agent」。告诉我你喜欢做什么事、擅长什么、或者对什么好奇——我会帮你推导你的天赋特质，找到可能适合你的职业方向。不用想太多，随便说几句就行。";
   fetch("./data.json")
     .then(function (r) { return r.json(); })
     .then(function (d) {
       DATA = d;
       sendBtn.addEventListener("click", send);
       msgInput.addEventListener("keydown", function (e) { if (e.key === "Enter") send(); });
+
+      /* 恢复上次状态 */
+      var saved = loadState();
+      if (saved && saved.chatLog && saved.chatLog.length) {
+        chatHistory = saved.chatHistory || [];
+        chatLog = saved.chatLog || [];
+        viewedCareers = saved.viewedCareers || [];
+        lastCareer = saved.lastCareer || null;
+        lastCareerHasDetail = saved.lastCareerHasDetail || false;
+        /* 恢复对话到界面（不重复记录 chatLog） */
+        chatLog.forEach(function (entry) {
+          var div = document.createElement("div");
+          div.className = "msg " + entry.who;
+          var av = entry.who === "agent"
+            ? '<div class="avatar"><img src="./avatar.svg" class="avatar-img" alt="从心"></div>'
+            : '<div class="avatar">你</div>';
+          div.innerHTML = av + '<div class="bubble">' + esc(entry.text) + "</div>";
+          chatArea.appendChild(div);
+        });
+        chatArea.scrollTop = chatArea.scrollHeight;
+        /* 重新推荐最后一轮的结果 */
+        if (chatHistory.length) {
+          var fullText = chatHistory.join(" ");
+          var allCareers = Object.keys(OTHER_CAREERS).map(function (name) {
+            var c = OTHER_CAREERS[name];
+            return { name: name, summary: c.summary, direction: "其他职业", _intro: c };
+          });
+          var recs = recommend(fullText, DATA.majors, allCareers);
+          renderRecs(recs);
+        }
+        /* 显示继续学习入口 */
+        if (lastCareer) {
+          var resumeBar = document.getElementById("resumeBar");
+          var resumeName = document.getElementById("resumeName");
+          var resumeBtn = document.getElementById("resumeBtn");
+          var resumeDismiss = document.getElementById("resumeDismiss");
+          if (resumeBar && resumeName && resumeBtn) {
+            resumeName.textContent = lastCareer;
+            resumeBar.hidden = false;
+            resumeBtn.addEventListener("click", function () {
+              showDetail(lastCareer, lastCareerHasDetail);
+            });
+            if (resumeDismiss) {
+              resumeDismiss.addEventListener("click", function () { resumeBar.hidden = true; });
+            }
+          }
+        }
+      } else {
+        addMsg(WELCOME, "agent");
+      }
       msgInput.focus();
     })
     .catch(function (e) {

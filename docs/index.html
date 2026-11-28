@@ -10,18 +10,19 @@
 <div class="app">
   <header class="topbar">
     <div class="brand">
-      <span class="logo">从心</span>
+      <img src="./avatar.svg" class="logo-img" alt="从心">
+      <span class="logo-text">从心</span>
       <span class="tag">从兴趣发现职业方向</span>
     </div>
-    <div class="subtitle">告诉「从心 Agent」你喜欢做什么、擅长什么、对什么好奇——它帮你推导天赋，找到匹配的职业方向</div>
   </header>
 
-  <main class="chat-area" id="chatArea">
-    <div class="msg agent">
-      <div class="avatar">心</div>
-      <div class="bubble">你好呀，我是「从心 Agent」。告诉我你喜欢做什么事、擅长什么、或者对什么好奇——我会帮你推导你的天赋特质，找到可能适合你的职业方向。不用想太多，随便说几句就行。</div>
-    </div>
-  </main>
+  <div id="resumeBar" class="resume-bar" hidden>
+    <span>📚 上次看到 <strong id="resumeName"></strong></span>
+    <button class="btn-resume" id="resumeBtn">继续学习 →</button>
+    <button class="btn-dismiss" id="resumeDismiss">×</button>
+  </div>
+
+  <main class="chat-area" id="chatArea"></main>
 
   <section class="rec-area" id="recArea" hidden></section>
   <section class="detail-area" id="detailArea" hidden></section>
