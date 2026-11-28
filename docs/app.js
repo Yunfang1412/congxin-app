@@ -528,6 +528,7 @@
     lastCareer = name;
     lastCareerHasDetail = hasDetail;
     saveState();
+    renderFootprint();
     var m = findMajor(name);
     var intro = OTHER_CAREERS[name];
 
@@ -594,6 +595,24 @@
     }
   }
 
+  /* 探索足迹渲染 */
+  function renderFootprint() {
+    var fpArea = document.getElementById("footprintArea");
+    var fpList = document.getElementById("fpList");
+    if (!fpArea || !fpList) return;
+    if (!viewedCareers.length) { fpArea.hidden = true; return; }
+    fpList.innerHTML = viewedCareers.map(function (name) {
+      var hasDetail = !!findMajor(name);
+      return '<span class="fp-item" data-name="' + esc(name) + '" data-detail="' + hasDetail + '">' + esc(name) + "</span>";
+    }).join("");
+    fpArea.hidden = false;
+    fpList.querySelectorAll(".fp-item").forEach(function (item) {
+      item.addEventListener("click", function () {
+        showDetail(item.dataset.name, item.dataset.detail === "true");
+      });
+    });
+  }
+
   /* ===== 初始化 ===== */
   var WELCOME = "你好呀，我是「从心 Agent」。告诉我你喜欢做什么事、擅长什么、或者对什么好奇——我会帮你推导你的天赋特质，找到可能适合你的职业方向。不用想太多，随便说几句就行。";
   fetch("./data.json")
@@ -602,6 +621,14 @@
       DATA = d;
       sendBtn.addEventListener("click", send);
       msgInput.addEventListener("keydown", function (e) { if (e.key === "Enter") send(); });
+
+      /* 快捷标签点击 */
+      document.querySelectorAll(".qt-tag").forEach(function (tag) {
+        tag.addEventListener("click", function () {
+          msgInput.value = tag.dataset.text;
+          send();
+        });
+      });
 
       /* 恢复上次状态 */
       var saved = loadState();
@@ -649,6 +676,7 @@
             }
           }
         }
+        renderFootprint();
       } else {
         addMsg(WELCOME, "agent");
       }

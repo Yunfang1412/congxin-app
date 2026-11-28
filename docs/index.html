@@ -27,11 +27,30 @@
   <section class="rec-area" id="recArea" hidden></section>
   <section class="detail-area" id="detailArea" hidden></section>
 
+  <section class="footprint-area" id="footprintArea" hidden>
+    <div class="fp-title">🧭 你的探索足迹</div>
+    <div class="fp-list" id="fpList"></div>
+  </section>
+
   <footer class="input-bar">
-    <input type="text" id="msgInput"
-           placeholder="比如：我喜欢玩魔方、爱拆东西；或者：我喜欢和人打交道、组织活动"
-           autocomplete="off">
-    <button id="sendBtn">发送</button>
+    <div class="quick-tags" id="quickTags">
+      <button class="qt-tag" data-text="我喜欢拆东西、做手工">🔧 拆装手工</button>
+      <button class="qt-tag" data-text="我喜欢解谜题、下棋">🧩 解谜下棋</button>
+      <button class="qt-tag" data-text="我喜欢画画、设计">🎨 画画设计</button>
+      <button class="qt-tag" data-text="我喜欢和人聊天、组织活动">💬 聊天组织</button>
+      <button class="qt-tag" data-text="我喜欢看书、探索未知">📚 看书探索</button>
+      <button class="qt-tag" data-text="我喜欢整理数据、记账">📊 整理记账</button>
+      <button class="qt-tag" data-text="我喜欢教别人、帮助人">🤝 教人助人</button>
+      <button class="qt-tag" data-text="我喜欢买卖、理财赚钱">💰 买卖理财</button>
+      <button class="qt-tag" data-text="我喜欢编程、写代码">💻 编程代码</button>
+      <button class="qt-tag" data-text="我喜欢做饭、研究美食">🍳 做饭美食</button>
+    </div>
+    <div class="input-row">
+      <input type="text" id="msgInput"
+             placeholder="或者自己输入：我喜欢玩魔方、爱拆东西…"
+             autocomplete="off">
+      <button id="sendBtn">发送</button>
+    </div>
   </footer>
 </div>
 <script src="./app.js"></script>

@@ -215,9 +215,18 @@ body {
 
 /* 输入栏 */
 .input-bar {
-  display: flex; gap: 10px; padding: 14px 4px 20px;
-  border-top: 1px solid var(--line); background: var(--bg);
+  padding: 10px 4px 16px; border-top: 1px solid var(--line); background: var(--bg);
 }
+.quick-tags {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+}
+.qt-tag {
+  background: var(--card); border: 1px solid var(--line); color: var(--ink);
+  padding: 6px 14px; border-radius: 18px; font-size: 13px; cursor: pointer;
+  transition: all .18s; white-space: nowrap;
+}
+.qt-tag:hover { border-color: var(--accent); color: var(--accent-deep); background: var(--accent-soft); }
+.input-row { display: flex; gap: 10px; }
 #msgInput {
   flex: 1; padding: 11px 16px; border: 1px solid var(--line);
   border-radius: 22px; font-size: 15px; background: var(--card); color: var(--ink);
@@ -231,6 +240,17 @@ body {
 }
 #sendBtn:hover { background: var(--accent-deep); }
 #sendBtn:disabled { background: var(--ink-soft); cursor: not-allowed; }
+
+/* 探索足迹 */
+.footprint-area { padding: 8px 4px; }
+.fp-title { font-size: 13px; color: var(--ink-soft); margin-bottom: 8px; }
+.fp-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.fp-item {
+  background: var(--accent-soft); border: 1px solid var(--accent);
+  color: var(--accent-deep); padding: 4px 12px; border-radius: 14px;
+  font-size: 12px; cursor: pointer; transition: all .18s;
+}
+.fp-item:hover { background: var(--accent); color: #fff; }
 
 /* mini markdown 渲染产物 */
 .md h2 { font-size: 16px; color: var(--accent-deep); margin: 12px 0 6px; }
