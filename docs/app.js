@@ -411,25 +411,124 @@
   var msgInput = document.getElementById("msgInput");
   var sendBtn = document.getElementById("sendBtn");
 
-  /* localStorage 持久化 */
-  var STORAGE_KEY = "congxin_state_v1";
-  function saveState() {
+  /* 多会话持久化 */
+  var SESSIONS_KEY = "congxin_sessions_v2";
+  var CURRENT_SID_KEY = "congxin_current_sid";
+  var currentSid = null;
+
+  function loadSessions() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        chatHistory: chatHistory,
-        chatLog: chatLog,
-        viewedCareers: viewedCareers,
-        lastCareer: lastCareer,
-        lastCareerHasDetail: lastCareerHasDetail
-      }));
-    } catch (e) {}
-  }
-  function loadState() {
-    try {
-      var s = localStorage.getItem(STORAGE_KEY);
+      var s = localStorage.getItem(SESSIONS_KEY);
       if (s) return JSON.parse(s);
     } catch (e) {}
-    return null;
+    return [];
+  }
+  function saveSessions(sessions) {
+    try { localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions)); } catch (e) {}
+  }
+  function saveCurrentSession() {
+    var sessions = loadSessions();
+    var found = false;
+    var title = chatHistory[0] ? chatHistory[0].slice(0, 18) : "新对话";
+    for (var i = 0; i < sessions.length; i++) {
+      if (sessions[i].id === currentSid) {
+        sessions[i].chatHistory = chatHistory;
+        sessions[i].chatLog = chatLog;
+        sessions[i].viewedCareers = viewedCareers;
+        sessions[i].lastCareer = lastCareer;
+        sessions[i].lastCareerHasDetail = lastCareerHasDetail;
+        sessions[i].title = title;
+        found = true; break;
+      }
+    }
+    if (!found) {
+      sessions.push({
+        id: currentSid, title: title,
+        chatHistory: chatHistory, chatLog: chatLog,
+        viewedCareers: viewedCareers,
+        lastCareer: lastCareer, lastCareerHasDetail: lastCareerHasDetail,
+        createdAt: Date.now()
+      });
+    }
+    saveSessions(sessions);
+  }
+  function saveState() { saveCurrentSession(); }
+
+  function newChat() {
+    currentSid = "s" + Date.now();
+    chatHistory = []; chatLog = []; viewedCareers = [];
+    lastCareer = null; lastCareerHasDetail = false; excludedNames = [];
+    chatArea.innerHTML = "";
+    recArea.hidden = true;
+    var fp = document.getElementById("footprintArea");
+    if (fp) fp.hidden = true;
+    var rb = document.getElementById("resumeBar");
+    if (rb) rb.hidden = true;
+    addMsg(WELCOME, "agent");
+    saveCurrentSession();
+    localStorage.setItem(CURRENT_SID_KEY, currentSid);
+    renderChatList();
+  }
+
+  function switchSession(sid) {
+    var sessions = loadSessions();
+    var session = null;
+    for (var i = 0; i < sessions.length; i++) {
+      if (sessions[i].id === sid) { session = sessions[i]; break; }
+    }
+    if (!session) return;
+    currentSid = sid;
+    chatHistory = session.chatHistory || [];
+    chatLog = session.chatLog || [];
+    viewedCareers = session.viewedCareers || [];
+    lastCareer = session.lastCareer || null;
+    lastCareerHasDetail = session.lastCareerHasDetail || false;
+    excludedNames = [];
+    chatArea.innerHTML = "";
+    chatLog.forEach(function (entry) {
+      var div = document.createElement("div");
+      div.className = "msg " + entry.who;
+      var av = entry.who === "agent"
+        ? '<div class="avatar"><img src="./avatar.svg?v=2" class="avatar-img" alt="从心"></div>'
+        : '<div class="avatar">你</div>';
+      div.innerHTML = av + '<div class="bubble">' + esc(entry.text) + "</div>";
+      chatArea.appendChild(div);
+    });
+    chatArea.scrollTop = chatArea.scrollHeight;
+    if (chatHistory.length) {
+      var fullText = chatHistory.join(" ");
+      var allCareers = Object.keys(OTHER_CAREERS).map(function (name) {
+        var c = OTHER_CAREERS[name];
+        return { name: name, summary: c.summary, direction: "其他职业", _intro: c };
+      });
+      var recs = recommend(fullText, DATA.majors, allCareers);
+      renderRecs(recs);
+    } else {
+      recArea.hidden = true;
+    }
+    localStorage.setItem(CURRENT_SID_KEY, currentSid);
+    renderChatList();
+    renderFootprint();
+  }
+
+  function renderChatList() {
+    var chatList = document.getElementById("chatList");
+    if (!chatList) return;
+    var sessions = loadSessions();
+    sessions.sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
+    var html = '<div class="sidebar-item new-chat" id="newChatBtn">➕ 开始新对话</div>';
+    sessions.forEach(function (s) {
+      var active = s.id === currentSid ? " active" : "";
+      var title = s.title || "新对话";
+      if (title.length > 16) title = title.slice(0, 16) + "…";
+      html += '<div class="sidebar-item chat-item' + active + '" data-sid="' + esc(s.id) + '">' + esc(title) + '</div>';
+    });
+    chatList.innerHTML = html;
+    var newBtn = document.getElementById("newChatBtn");
+    if (newBtn) newBtn.onclick = newChat;
+    chatList.querySelectorAll(".chat-item").forEach(function (item) {
+      item.onclick = function () { switchSession(item.dataset.sid); };
+    });
   }
 
   function addMsg(text, who) {
@@ -644,11 +743,11 @@
   };
 
   function renderSidebar() {
-    var list = document.getElementById("sidebarList");
+    var list = document.getElementById("careerList");
     if (!list) return;
     var html = "";
     for (var cat in CAREER_CATEGORIES) {
-      html += '<div class="sidebar-cat collapsed" data-cat="' + esc(cat) + '">' + esc(cat) + '<span class="cat-arrow">▼</span></div>';
+      html += '<div class="sidebar-subcat" data-cat="' + esc(cat) + '">' + esc(cat) + '<span class="cat-arrow">▼</span></div>';
       html += '<div class="cat-items collapsed" data-cat="' + esc(cat) + '">';
       CAREER_CATEGORIES[cat].forEach(function (name) {
         var hasDetail = !!findMajor(name);
@@ -658,7 +757,7 @@
       html += "</div>";
     }
     list.innerHTML = html;
-    list.querySelectorAll(".sidebar-cat").forEach(function (cat) {
+    list.querySelectorAll(".sidebar-subcat").forEach(function (cat) {
       cat.addEventListener("click", function () {
         var items = list.querySelector('.cat-items[data-cat="' + cat.dataset.cat + '"]');
         if (items) items.classList.toggle("collapsed");
@@ -708,35 +807,26 @@
         document.getElementById("viewMain").hidden = false;
       });
 
-      /* 恢复上次状态：新对话 + 提示上次位置 */
-      var saved = loadState();
-      if (saved) {
-        viewedCareers = saved.viewedCareers || [];
-        lastCareer = saved.lastCareer || null;
-        lastCareerHasDetail = saved.lastCareerHasDetail || false;
-        chatHistory = saved.chatHistory || [];
-        chatLog = saved.chatLog || [];
+      /* 顶层侧边栏分类折叠 */
+      document.querySelectorAll(".sidebar > .sidebar-cat").forEach(function (cat) {
+        cat.addEventListener("click", function () {
+          var items = document.querySelector('.sidebar > .cat-items[data-cat="' + cat.dataset.cat + '"]');
+          if (items) items.classList.toggle("collapsed");
+          cat.classList.toggle("collapsed");
+        });
+      });
+
+      /* 恢复或创建会话 */
+      var savedSid = localStorage.getItem(CURRENT_SID_KEY);
+      var sessions = loadSessions();
+      var sidExists = false;
+      for (var i = 0; i < sessions.length; i++) {
+        if (sessions[i].id === savedSid) { sidExists = true; break; }
       }
-      /* 始终以新对话开始 */
-      addMsg(WELCOME, "agent");
-      /* 提示上次探索位置 */
-      if (lastCareer) {
-        var resumeBar = document.getElementById("resumeBar");
-        var resumeName = document.getElementById("resumeName");
-        var resumeBtn = document.getElementById("resumeBtn");
-        var resumeDismiss = document.getElementById("resumeDismiss");
-        if (resumeBar && resumeName && resumeBtn) {
-          resumeName.textContent = lastCareer;
-          resumeBar.hidden = false;
-          resumeBtn.addEventListener("click", function () {
-            document.getElementById("viewMain").hidden = true;
-            document.getElementById("viewCourse").hidden = false;
-            showDetail(lastCareer, lastCareerHasDetail);
-          });
-          if (resumeDismiss) {
-            resumeDismiss.addEventListener("click", function () { resumeBar.hidden = true; });
-          }
-        }
+      if (savedSid && sidExists) {
+        switchSession(savedSid);
+      } else {
+        newChat();
       }
       renderFootprint();
       msgInput.focus();

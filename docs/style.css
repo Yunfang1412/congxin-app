@@ -77,12 +77,38 @@ body {
 .cat-items { overflow: hidden; transition: max-height .25s ease; }
 .cat-items.collapsed { display: none; }
 
+/* 职业方向子分类 */
+.sidebar-subcat {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 7px 16px 7px 20px; cursor: pointer; font-size: 12px; font-weight: 600;
+  color: var(--ink-soft); transition: all .15s; user-select: none;
+}
+.sidebar-subcat:hover { color: var(--accent-deep); }
+.sidebar-subcat.collapsed .cat-arrow { transform: rotate(-90deg); }
+
+/* 新对话按钮 */
+.sidebar-item.new-chat {
+  color: var(--accent-deep); font-weight: 600;
+  border-left: 3px solid var(--accent); background: var(--accent-soft);
+}
+.sidebar-item.new-chat:hover { background: #fde9c7; }
+.sidebar-item.chat-item.active {
+  background: var(--accent-soft); border-left-color: var(--accent);
+  color: var(--accent-deep); font-weight: 600;
+}
+
 .app {
   flex: 1;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   padding: 0 18px;
+}
+#viewMain {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 /* 顶栏 */
@@ -121,8 +147,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  max-height: calc(100vh - 280px);
   overflow-y: auto;
+  min-height: 0;
 }
 .msg { display: flex; gap: 10px; align-items: flex-start; }
 .msg.user { flex-direction: row-reverse; }

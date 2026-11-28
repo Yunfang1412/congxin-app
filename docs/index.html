@@ -9,8 +9,12 @@
 <body>
 <div class="app-wrapper">
   <aside class="sidebar" id="sidebar">
-    <div class="sidebar-title">📋 职业方向</div>
-    <div class="sidebar-list" id="sidebarList"></div>
+    <div class="sidebar-cat" data-cat="chats">💬 对话历史<span class="cat-arrow">▼</span></div>
+    <div class="cat-items" id="chatList" data-cat="chats">
+      <div class="sidebar-item new-chat" id="newChatBtn">➕ 开始新对话</div>
+    </div>
+    <div class="sidebar-cat collapsed" data-cat="careers">💼 职业方向<span class="cat-arrow">▼</span></div>
+    <div class="cat-items collapsed" id="careerList" data-cat="careers"></div>
   </aside>
   <div class="app">
     <header class="topbar">
