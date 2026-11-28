@@ -613,6 +613,43 @@
     });
   }
 
+  /* 侧边栏职业列表 */
+  function renderSidebar() {
+    var list = document.getElementById("sidebarList");
+    if (!list) return;
+    var html = "";
+    DATA.majors.forEach(function (m) {
+      html += '<div class="sidebar-item" data-name="' + esc(m.name) + '" data-detail="true">' +
+        esc(m.name) + '<span class="si-badge">📖</span></div>';
+    });
+    Object.keys(OTHER_CAREERS).forEach(function (name) {
+      html += '<div class="sidebar-item" data-name="' + esc(name) + '" data-detail="false">' +
+        esc(name) + '<span class="si-badge">📝</span></div>';
+    });
+    list.innerHTML = html;
+    list.querySelectorAll(".sidebar-item").forEach(function (item) {
+      item.addEventListener("click", function () {
+        onSidebarClick(item.dataset.name, item.dataset.detail === "true", item);
+      });
+    });
+  }
+
+  function onSidebarClick(name, hasDetail, item) {
+    document.querySelectorAll(".sidebar-item").forEach(function (el) { el.classList.remove("active"); });
+    if (item) item.classList.add("active");
+    var profile = CAREER_PROFILES[name];
+    var intro = "你点了「" + name + "」，让我来介绍一下这个方向——";
+    if (profile) {
+      intro += "这个方向需要" + (profile.abilities || []).join("、") + "，" + profile.fitDesc + "。";
+    }
+    var major = findMajor(name);
+    if (major && major.summary) intro += major.summary;
+    addMsg("帮我介绍一下「" + name + "」", "user");
+    addMsg(intro, "agent");
+    showDetail(name, hasDetail);
+    saveState();
+  }
+
   /* ===== 初始化 ===== */
   var WELCOME = "你好呀，我是「从心 Agent」。告诉我你喜欢做什么事、擅长什么、或者对什么好奇——我会帮你推导你的天赋特质，找到可能适合你的职业方向。不用想太多，随便说几句就行。";
   fetch("./data.json")
@@ -629,6 +666,9 @@
           send();
         });
       });
+
+      /* 渲染侧边栏职业列表 */
+      renderSidebar();
 
       /* 恢复上次状态 */
       var saved = loadState();

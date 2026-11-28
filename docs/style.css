@@ -27,9 +27,40 @@ body {
   line-height: 1.7;
 }
 
-.app {
-  max-width: 880px;
+.app-wrapper {
+  display: flex;
+  max-width: 1120px;
   margin: 0 auto;
+  min-height: 100vh;
+}
+.sidebar {
+  width: 200px; flex-shrink: 0;
+  border-right: 1px solid var(--line);
+  background: var(--card);
+  overflow-y: auto;
+  position: sticky; top: 0; height: 100vh;
+}
+.sidebar-title {
+  font-size: 14px; font-weight: 700; color: var(--accent-deep);
+  padding: 16px 16px 10px; border-bottom: 1px solid var(--line);
+}
+.sidebar-list { padding: 6px 0; }
+.sidebar-item {
+  display: block; padding: 7px 16px; cursor: pointer;
+  font-size: 13px; color: var(--ink); transition: all .15s;
+  border-left: 3px solid transparent; line-height: 1.4;
+}
+.sidebar-item:hover { background: var(--accent-soft); border-left-color: var(--accent); }
+.sidebar-item.active {
+  background: var(--accent-soft); border-left-color: var(--accent);
+  color: var(--accent-deep); font-weight: 600;
+}
+.sidebar-item .si-badge {
+  display: inline-block; font-size: 10px; color: var(--ink-soft);
+  margin-left: 4px;
+}
+.app {
+  flex: 1;
   min-height: 100vh;
   display: flex;
   flex-direction: column;

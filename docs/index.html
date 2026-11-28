@@ -7,51 +7,57 @@
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<div class="app">
-  <header class="topbar">
-    <div class="brand">
-      <img src="./avatar.svg?v=2" class="logo-img" alt="从心">
-      <span class="logo-text">从心</span>
-      <span class="tag">从兴趣发现职业方向</span>
-    </div>
-  </header>
+<div class="app-wrapper">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-title">📋 职业方向</div>
+    <div class="sidebar-list" id="sidebarList"></div>
+  </aside>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img src="./avatar.svg?v=2" class="logo-img" alt="从心">
+        <span class="logo-text">从心</span>
+        <span class="tag">从兴趣发现职业方向</span>
+      </div>
+    </header>
 
-  <div id="resumeBar" class="resume-bar" hidden>
-    <span>📚 上次看到 <strong id="resumeName"></strong></span>
-    <button class="btn-resume" id="resumeBtn">继续学习 →</button>
-    <button class="btn-dismiss" id="resumeDismiss">×</button>
+    <div id="resumeBar" class="resume-bar" hidden>
+      <span>📚 上次看到 <strong id="resumeName"></strong></span>
+      <button class="btn-resume" id="resumeBtn">继续学习 →</button>
+      <button class="btn-dismiss" id="resumeDismiss">×</button>
+    </div>
+
+    <main class="chat-area" id="chatArea"></main>
+
+    <section class="rec-area" id="recArea" hidden></section>
+    <section class="detail-area" id="detailArea" hidden></section>
+
+    <section class="footprint-area" id="footprintArea" hidden>
+      <div class="fp-title">🧭 你的探索足迹</div>
+      <div class="fp-list" id="fpList"></div>
+    </section>
+
+    <footer class="input-bar">
+      <div class="quick-tags" id="quickTags">
+        <button class="qt-tag" data-text="我喜欢拆东西、做手工">🔧 拆装手工</button>
+        <button class="qt-tag" data-text="我喜欢解谜题、下棋">🧩 解谜下棋</button>
+        <button class="qt-tag" data-text="我喜欢画画、设计">🎨 画画设计</button>
+        <button class="qt-tag" data-text="我喜欢和人聊天、组织活动">💬 聊天组织</button>
+        <button class="qt-tag" data-text="我喜欢看书、探索未知">📚 看书探索</button>
+        <button class="qt-tag" data-text="我喜欢整理数据、记账">📊 整理记账</button>
+        <button class="qt-tag" data-text="我喜欢教别人、帮助人">🤝 教人助人</button>
+        <button class="qt-tag" data-text="我喜欢买卖、理财赚钱">💰 买卖理财</button>
+        <button class="qt-tag" data-text="我喜欢编程、写代码">💻 编程代码</button>
+        <button class="qt-tag" data-text="我喜欢做饭、研究美食">🍳 做饭美食</button>
+      </div>
+      <div class="input-row">
+        <input type="text" id="msgInput"
+               placeholder="或者自己输入：我喜欢玩魔方、爱拆东西…"
+               autocomplete="off">
+        <button id="sendBtn">发送</button>
+      </div>
+    </footer>
   </div>
-
-  <main class="chat-area" id="chatArea"></main>
-
-  <section class="rec-area" id="recArea" hidden></section>
-  <section class="detail-area" id="detailArea" hidden></section>
-
-  <section class="footprint-area" id="footprintArea" hidden>
-    <div class="fp-title">🧭 你的探索足迹</div>
-    <div class="fp-list" id="fpList"></div>
-  </section>
-
-  <footer class="input-bar">
-    <div class="quick-tags" id="quickTags">
-      <button class="qt-tag" data-text="我喜欢拆东西、做手工">🔧 拆装手工</button>
-      <button class="qt-tag" data-text="我喜欢解谜题、下棋">🧩 解谜下棋</button>
-      <button class="qt-tag" data-text="我喜欢画画、设计">🎨 画画设计</button>
-      <button class="qt-tag" data-text="我喜欢和人聊天、组织活动">💬 聊天组织</button>
-      <button class="qt-tag" data-text="我喜欢看书、探索未知">📚 看书探索</button>
-      <button class="qt-tag" data-text="我喜欢整理数据、记账">📊 整理记账</button>
-      <button class="qt-tag" data-text="我喜欢教别人、帮助人">🤝 教人助人</button>
-      <button class="qt-tag" data-text="我喜欢买卖、理财赚钱">💰 买卖理财</button>
-      <button class="qt-tag" data-text="我喜欢编程、写代码">💻 编程代码</button>
-      <button class="qt-tag" data-text="我喜欢做饭、研究美食">🍳 做饭美食</button>
-    </div>
-    <div class="input-row">
-      <input type="text" id="msgInput"
-             placeholder="或者自己输入：我喜欢玩魔方、爱拆东西…"
-             autocomplete="off">
-      <button id="sendBtn">发送</button>
-    </div>
-  </footer>
 </div>
 <script src="./app.js"></script>
 </body>
