@@ -675,6 +675,19 @@
 
     /* 获取职业数据：优先从 careers 查找，再回退到专业数据和 OTHER_CAREERS */
     var careerData = findCareer(name);
+    var careerKbName = name;
+    /* 如果找不到（name是专业名如"计算机科学与技术"），从CAREER_CATEGORIES反查职业名 */
+    if (!careerData) {
+      for (var cat in CAREER_CATEGORIES) {
+        for (var ci = 0; ci < CAREER_CATEGORIES[cat].length; ci++) {
+          if (CAREER_CATEGORIES[cat][ci].major === name) {
+            careerData = findCareer(CAREER_CATEGORIES[cat][ci].name);
+            if (careerData) { careerKbName = CAREER_CATEGORIES[cat][ci].name; break; }
+          }
+        }
+        if (careerData) break;
+      }
+    }
     var m = majorName ? findMajor(majorName) : findMajor(name);
     var intro = OTHER_CAREERS[name];
     if (careerData) {
@@ -686,7 +699,7 @@
     } else {
       currentCareerData = { name: name, _empty: true };
     }
-    currentCareerData._displayName = name;
+    currentCareerData._displayName = careerKbName;
 
     /* 初始化对话区 */
     courseChat = document.getElementById("courseChat");
