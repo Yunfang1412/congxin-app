@@ -68,10 +68,27 @@
       </footer>
     </div>
 
-    <!-- 课程视图：职业详情+课程教学 -->
+    <!-- 职业对话视图 -->
     <div id="viewCourse" hidden>
-      <button class="btn-back" id="btnBack">← 返回对话</button>
-      <section class="detail-area" id="detailArea"></section>
+      <header class="course-topbar">
+        <button class="btn-back" id="btnBack">← 返回</button>
+        <span class="course-title" id="courseTitle"></span>
+      </header>
+      <main class="course-chat" id="courseChat"></main>
+      <footer class="course-input-bar">
+        <div class="course-quick-btns" id="courseQuickBtns">
+          <button class="cq-btn" data-q="这个职业是干什么的">💼 干什么</button>
+          <button class="cq-btn" data-q="需要学什么">📚 学什么</button>
+          <button class="cq-btn" data-q="适合什么人">✅ 适合谁</button>
+          <button class="cq-btn" data-q="有什么优缺点">⚖️ 优缺点</button>
+          <button class="cq-btn" data-q="入门课程有哪些">📖 入门课</button>
+          <button class="cq-btn" data-q="学习路线是什么">🗺️ 路线</button>
+        </div>
+        <div class="input-row">
+          <input type="text" id="courseInput" placeholder="问关于这个职业的任何问题…" autocomplete="off">
+          <button id="courseSendBtn">发送</button>
+        </div>
+      </footer>
     </div>
   </div>
 </div>

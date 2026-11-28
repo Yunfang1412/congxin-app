@@ -620,50 +620,124 @@
     return null;
   }
 
+  /* ===== 职业 Agent 对话 ===== */
+  var courseChat = null;
+  var courseInput = null;
+  var courseSendBtn = null;
+  var currentCareerData = null;
+
   function showDetail(name, hasDetail) {
-    detailArea.hidden = false;
-    /* 保存查看记录到 localStorage */
+    /* 保存查看记录 */
     if (viewedCareers.indexOf(name) < 0) viewedCareers.push(name);
     lastCareer = name;
     lastCareerHasDetail = hasDetail;
     saveState();
     renderFootprint();
+
+    /* 切换到职业对话视图 */
+    document.getElementById("viewMain").hidden = true;
+    document.getElementById("viewCourse").hidden = false;
+    document.getElementById("courseTitle").textContent = name;
+
+    /* 获取职业数据 */
     var m = findMajor(name);
     var intro = OTHER_CAREERS[name];
-
     if (m) {
-      /* 有完整数据的职业方向 */
-      var mods = m.modules || [];
-      var html = '<div class="detail-panel">' +
-        '<div class="detail-head"><h2>' + esc(m.name) + (m.direction ? ' · ' + esc(m.direction) : "") + '</h2>' +
-        '<button class="close-btn" id="closeDetail">×</button></div>' +
-        '<div class="detail-summary">' + esc(m.summary || "") + "</div>" +
-        '<div class="section"><h3>学什么（核心知识模块）</h3><div class="body">' + renderModules(mods) + "</div></div>" +
-        '<div class="section"><h3>毕业干什么</h3><div class="body md">' + renderMd(m.jobs) + "</div></div>" +
-        '<div class="section"><h3>优缺点</h3><div class="body md">' + renderMd(m.pros_cons) + "</div></div>" +
-        '<div class="section"><h3>适合什么人</h3><div class="body md">' + renderMd(m.fit) + "</div></div>" +
-        '<div class="section"><h3>报考与转专业提示</h3><div class="body md">' + renderMd(m.tips) + "</div></div>" +
-        '<div class="actions"><button class="btn" id="roadmapBtn">想继续学？看完整路线图 →</button></div>' +
-        '<div id="roadmapBox"></div></div>';
-      detailArea.innerHTML = html;
-      document.getElementById("closeDetail").addEventListener("click", function () { detailArea.hidden = true; });
-      document.getElementById("roadmapBtn").addEventListener("click", function () { showRoadmap(name); });
+      currentCareerData = m;
     } else if (intro) {
-      /* 只有介绍的职业 */
-      var html2 = '<div class="detail-panel">' +
-        '<div class="detail-head"><h2>' + esc(name) + ' · 职业介绍</h2>' +
-        '<button class="close-btn" id="closeDetail">×</button></div>' +
-        '<div class="detail-summary">' + esc(intro.summary || "") + "</div>" +
-        '<div class="section"><h3>主要工作</h3><div class="body md">' + renderMd(intro.work) + "</div></div>" +
-        '<div class="section"><h3>优势</h3><div class="body md">' + renderMd(intro.pros) + "</div></div>" +
-        '<div class="section"><h3>挑战</h3><div class="body md">' + renderMd(intro.cons) + "</div></div>" +
-        '<div class="section"><h3>就业环境</h3><div class="body md">' + renderMd(intro.env) + "</div></div>" +
-        '<div class="section"><h3>入门课程</h3><div class="body"><p>这个方向的入门课程还在建设中，敬请期待。如果你感兴趣，可以先看看有入门课的方向，很多底层能力是相通的。</p></div></div>' +
-        '</div>';
-      detailArea.innerHTML = html2;
-      document.getElementById("closeDetail").addEventListener("click", function () { detailArea.hidden = true; });
+      currentCareerData = { name: name, summary: intro.summary, work: intro.work, pros: intro.pros, cons: intro.cons, env: intro.env, _intro: true };
+    } else {
+      currentCareerData = { name: name, _empty: true };
     }
-    detailArea.scrollIntoView({ behavior: "smooth" });
+
+    /* 初始化对话区 */
+    courseChat = document.getElementById("courseChat");
+    courseInput = document.getElementById("courseInput");
+    courseSendBtn = document.getElementById("courseSendBtn");
+    courseChat.innerHTML = "";
+
+    /* Agent 自动介绍该职业 */
+    addCourseMsg(careerIntro(name, currentCareerData), "agent");
+
+    /* 绑定快捷按钮 */
+    document.querySelectorAll(".cq-btn").forEach(function (btn) {
+      btn.onclick = function () { courseInput.value = btn.dataset.q; courseSend(); };
+    });
+    courseSendBtn.onclick = courseSend;
+    courseInput.onkeydown = function (e) { if (e.key === "Enter") courseSend(); };
+    courseInput.focus();
+  }
+
+  function addCourseMsg(text, who) {
+    var d = document.createElement("div");
+    d.className = "msg " + who;
+    var avatarHtml = who === "agent"
+      ? '<div class="avatar"><img src="./avatar.svg?v=2" class="avatar-img" alt="从心"></div>'
+      : '<div class="avatar">你</div>';
+    d.innerHTML = avatarHtml + '<div class="bubble md">' + renderMd(text) + "</div>";
+    courseChat.appendChild(d);
+    courseChat.scrollTop = courseChat.scrollHeight;
+  }
+
+  function courseSend() {
+    var q = courseInput.value.trim();
+    if (!q) return;
+    addCourseMsg(q, "user");
+    courseInput.value = "";
+    addCourseMsg(careerAnswer(q, currentCareerData), "agent");
+  }
+
+  function careerIntro(name, data) {
+    if (data._empty) return "抱歉，关于「" + name + "」的详细信息还在准备中。你可以先看看其他职业方向。";
+    var text = "你好！我们来聊聊「" + name + "」这个职业。\n\n";
+    text += data.summary || "";
+    text += "\n\n你可以问我：这个职业干什么、需要学什么、适合什么人、有什么优缺点、入门课程、学习路线。";
+    return text;
+  }
+
+  function careerAnswer(q, data) {
+    if (!data || data._empty) return "抱歉，这个职业的详细信息还在准备中。";
+
+    if (/干什么|工作|做啥|做什么|内容|职业是|主要做/.test(q)) {
+      if (data.jobs) return data.jobs;
+      if (data.work) return data.work;
+      return data.summary || "这个职业的介绍还在准备中。";
+    }
+    if (/学什么|课程|入门|学哪些/.test(q)) {
+      if (data.learn) return data.learn;
+      if (data.modules && data.modules.length) {
+        var text = "";
+        data.modules.forEach(function (m, i) {
+          text += "### " + (i + 1) + ". " + m.title + "\n" + m.content + "\n\n";
+        });
+        return text;
+      }
+      return "课程内容还在准备中。";
+    }
+    if (/适合|要求|条件|什么样的人/.test(q)) {
+      if (data.fit) return data.fit;
+      return "适合条件信息还在准备中。";
+    }
+    if (/优点|缺点|好|坏|优劣|利弊/.test(q)) {
+      if (data.pros_cons) return data.pros_cons;
+      if (data.pros && data.cons) return "### 优势\n" + data.pros + "\n\n### 挑战\n" + data.cons;
+      return "优缺点信息还在准备中。";
+    }
+    if (/前景|薪资|工资|待遇|挣钱|赚钱|就业/.test(q)) {
+      if (data.jobs) return data.jobs;
+      if (data.env) return data.env;
+      return "就业信息请参考职业介绍。";
+    }
+    if (/建议|注意|推荐|挑学校|报考/.test(q)) {
+      if (data.tips) return data.tips;
+      return "建议信息还在准备中。";
+    }
+    if (/路线|规划|学习路径|怎么学/.test(q)) {
+      var rm = findRoadmap(data.name);
+      if (rm && rm.content) return rm.content;
+      return "学习路线还在准备中。先看看入门课程，尝一口它的味道。";
+    }
+    return "你可以问我：\n- 这个职业干什么\n- 需要学什么\n- 适合什么人\n- 有什么优缺点\n- 入门课程有哪些\n- 学习路线是什么\n\n随便问一个试试？";
   }
 
   function renderModules(mods) {
