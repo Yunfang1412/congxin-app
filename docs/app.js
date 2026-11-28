@@ -26,6 +26,15 @@
     "探索发现型": ["人工智能","研究员","数据分析师","新闻学"]
   };
 
+  /* ===== 反向查找表：职业 → 特质列表（修复天赋推导得分 bug） ===== */
+  var CAREER_TRAITS = {};
+  for (var _t in TRAIT_CAREER) {
+    TRAIT_CAREER[_t].forEach(function (career) {
+      if (!CAREER_TRAITS[career]) CAREER_TRAITS[career] = [];
+      CAREER_TRAITS[career].push(_t);
+    });
+  }
+
   /* ===== 其他职业介绍（无入门课程，只有概览） ===== */
   var OTHER_CAREERS = {
     "数据分析师": {summary:"从海量数据中挖掘规律、支撑决策的职业",work:"用 SQL/Python 处理数据，做报表、看板、预测模型，帮团队用数据说话",pros:"需求大、薪资好、跨行业通用",cons:"要持续学新工具、有时清洗数据很枯燥",env:"互联网/金融/零售/政务都需要，远程机会多"},
@@ -91,22 +100,30 @@
   }
 
   /* 综合推荐：天赋推导 + 关键词匹配 */
-  function recommend(text, majors, allCareers, topN) {
+  function recommend(text, majors, allCareers, topN, exclude) {
     topN = topN || 3;
+    exclude = exclude || [];
     var traits = deriveTraits(text);
     var hits = hitGroups(text);
     var pool = (allCareers || []).concat(majors || []);
     var scored = pool.map(function (c) {
-      var score = 0;
       var name = c.name;
-      /* 天赋推导得分 */
-      var tc = TRAIT_CAREER[name] || (c.traits || []);
+      /* 排除已推荐过的 */
+      if (exclude.indexOf(name) >= 0) return { score: -999, career: c, hasDetail: !!(c.learn || c.modules), reason: "" };
+      var score = 0;
+      var reasonParts = [];
+      /* 天赋推导得分（修复：用反向表 CAREER_TRAITS 查找） */
+      var ct = CAREER_TRAITS[name] || (c.traits || []);
+      var matchedTraits = [];
       for (var i = 0; i < traits.length; i++) {
-        if (tc.indexOf(traits[i]) >= 0) score += 8;
+        if (ct.indexOf(traits[i]) >= 0) { score += 8; matchedTraits.push(traits[i]); }
       }
+      if (matchedTraits.length) reasonParts.push("你展现了「" + matchedTraits.join("、") + "」特质");
       /* 关键词匹配得分 */
       var mi = MAJOR_INTEREST[name] || [];
-      for (var j = 0; j < mi.length; j++) { if (hits[mi[j]]) score += 5; }
+      var matchedGroups = [];
+      for (var j = 0; j < mi.length; j++) { if (hits[mi[j]]) { score += 5; matchedGroups.push(mi[j]); } }
+      if (matchedGroups.length) reasonParts.push("你的兴趣和「" + matchedGroups.join("、") + "」相关");
       /* 文档直接命中 */
       var doc = (name||"") + (c.direction||"") + (c.summary||"") + (c.fit||"");
       for (var g in INTEREST_GROUPS) {
@@ -120,7 +137,13 @@
         var ch = text[m];
         if (ch >= "\u4e00" && ch <= "\u9fff" && (c.summary||"").indexOf(ch) >= 0) score += 1;
       }
-      return { score: score, career: c, hasDetail: !!(c.learn || c.modules) };
+      /* 生成推荐理由 */
+      var reason = reasonParts.join("，");
+      if (!reason) {
+        if (score > 0) reason = "你的描述中和这个方向有些关联";
+        else reason = "一个值得了解的方向";
+      }
+      return { score: score, career: c, hasDetail: !!(c.learn || c.modules), reason: reason };
     });
     scored.sort(function (a, b) {
       return b.score - a.score || (b.hasDetail ? 1 : 0) - (a.hasDetail ? 1 : 0) || a.career.name.localeCompare(b.career.name);
@@ -211,6 +234,7 @@
 
   /* ===== 全局状态 ===== */
   var DATA = null;
+  var excludedNames = [];
   var chatArea = document.getElementById("chatArea");
   var recArea = document.getElementById("recArea");
   var detailArea = document.getElementById("detailArea");
@@ -233,6 +257,7 @@
     chatHistory.push(msg);
     msgInput.value = "";
     sendBtn.disabled = true;
+    excludedNames = []; /* 新一轮对话，重置排除列表 */
 
     /* 合并所有对话历史作为推导输入 */
     var fullText = chatHistory.join(" ");
@@ -256,9 +281,11 @@
       html += '<div class="rec-card" data-name="' + esc(m.name) + '" data-detail="' + r.hasDetail + '">' +
         '<div><span class="rc-name">' + esc(m.name) + "</span>" + badge +
         (m.direction ? '<span class="rc-dir">' + esc(m.direction) + "</span>" : "") + "</div>" +
-        '<div class="rc-sum">' + esc(m.summary || "") + "</div></div>";
+        '<div class="rc-sum">' + esc(m.summary || "") + "</div>" +
+        '<div class="rc-reason">💡 ' + esc(r.reason || "") + "</div></div>";
     });
     html += "</div>";
+    html += '<div class="rec-actions"><button class="btn-refresh" id="refreshBtn">换一批 →</button></div>';
     recArea.innerHTML = html;
     recArea.hidden = false;
     recArea.querySelectorAll(".rec-card").forEach(function (card) {
@@ -266,6 +293,25 @@
         showDetail(card.dataset.name, card.dataset.detail === "true");
       });
     });
+    var refreshBtn = document.getElementById("refreshBtn");
+    if (refreshBtn) {
+      refreshBtn.addEventListener("click", function () {
+        list.forEach(function (r) { excludedNames.push(r.career.name); });
+        var fullText = chatHistory.join(" ");
+        var allCareers = Object.keys(OTHER_CAREERS).map(function (name) {
+          var c = OTHER_CAREERS[name];
+          return { name: name, summary: c.summary, direction: "其他职业", _intro: c };
+        });
+        var newRecs = recommend(fullText, DATA.majors, allCareers, 3, excludedNames);
+        if (newRecs.length === 0 || newRecs[0].score < 0) {
+          addMsg("暂时没有更多方向了——不过这恰恰说明，你身上可能有一种还没被充分定义的天赋。先看看已有的这几个方向，有没有哪个让你觉得「有点意思」？", "agent");
+          refreshBtn.disabled = true;
+          refreshBtn.textContent = "没有更多了";
+        } else {
+          renderRecs(newRecs);
+        }
+      });
+    }
   }
 
   function findMajor(name) {
