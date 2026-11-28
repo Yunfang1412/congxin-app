@@ -1053,6 +1053,16 @@
       var clearChatBtn = document.getElementById("clearChatBtn");
       if (clearChatBtn) clearChatBtn.addEventListener("click", newChat);
 
+      /* 快捷兴趣标签折叠 */
+      var qtHeader = document.getElementById("quickTagsHeader");
+      var qtArea = document.getElementById("quickTags");
+      if (qtHeader && qtArea) {
+        qtHeader.onclick = function () {
+          qtHeader.classList.toggle("collapsed");
+          qtArea.hidden = !qtArea.hidden;
+        };
+      }
+
       /* 快捷标签点击 */
       document.querySelectorAll(".qt-tag").forEach(function (tag) {
         tag.addEventListener("click", function () {

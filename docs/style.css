@@ -296,6 +296,14 @@ body {
 .input-bar {
   padding: 10px 4px 16px; border-top: 1px solid var(--line); background: var(--bg);
 }
+.quick-tags-header {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 13px; color: var(--muted); cursor: pointer;
+  user-select: none; margin-bottom: 6px;
+}
+.quick-tags-header:hover { color: var(--accent); }
+.qt-arrow { font-size: 11px; transition: transform .2s; }
+.quick-tags-header.collapsed .qt-arrow { transform: rotate(-90deg); }
 .quick-tags {
   display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
 }
