@@ -92,6 +92,8 @@ body {
   border-left: 3px solid var(--accent); background: var(--accent-soft);
 }
 .sidebar-item.new-chat:hover { background: #fde9c7; }
+.sidebar-item.new-chat.disabled { opacity: 0.45; cursor: not-allowed; }
+.sidebar-item.new-chat.disabled:hover { background: var(--accent-soft); }
 .sidebar-item.chat-item.active {
   background: var(--accent-soft); border-left-color: var(--accent);
   color: var(--accent-deep); font-weight: 600;
