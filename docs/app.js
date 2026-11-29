@@ -1044,7 +1044,7 @@
 
   /* ===== 初始化 ===== */
   var WELCOME = "你好呀，我是「从心 Agent」。告诉我你喜欢做什么事、擅长什么、或者对什么好奇——我会帮你推导你的天赋特质，找到可能适合你的职业方向。不用想太多，随便说几句就行。";
-  fetch("./data.json")
+  fetch("./data.json?v=2")
     .then(function (r) { return r.json(); })
     .then(function (d) {
       DATA = d;
