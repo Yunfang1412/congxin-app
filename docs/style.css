@@ -214,6 +214,19 @@ body {
   padding: 6px 10px; background: var(--accent-soft); border-radius: 8px;
   line-height: 1.5;
 }
+.rc-feedback { display: flex; gap: 8px; margin-top: 8px; }
+.rc-btn-like, .rc-btn-dislike {
+  flex: 1; padding: 5px 0; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--card); font-size: 12px; cursor: pointer; transition: all .15s; text-align: center;
+}
+.rc-btn-like:hover { border-color: var(--accent); color: var(--accent-deep); background: var(--accent-soft); }
+.rc-btn-dislike:hover { border-color: #e74c3c; color: #e74c3c; }
+.sidebar-search { padding: 6px 10px; }
+.sidebar-search input {
+  width: 100%; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px;
+  font-size: 12px; background: var(--bg); color: var(--ink); outline: none;
+}
+.sidebar-search input:focus { border-color: var(--accent); }
 
 /* 换一批按钮 */
 .rec-actions { display: flex; justify-content: center; margin-top: 14px; }
