@@ -174,7 +174,7 @@ body {
 .msg.user .bubble { background: var(--user-bubble); color: #fff; }
 
 /* 推荐区 */
-.rec-area { padding: 4px 4px 8px; }
+.rec-area { padding: 4px 4px 8px; max-height: 35vh; overflow-y: auto; flex-shrink: 0; }
 .rec-title {
   font-size: 13px; color: var(--ink-soft); margin-bottom: 10px;
   display: flex; align-items: center; gap: 6px;
@@ -468,6 +468,13 @@ body {
   #msgInput { font-size: 14px; }
   #courseInput { font-size: 14px; }
   .quick-tags-header { font-size: 12px; }
+  .rec-area { max-height: 30vh; }
+  .rec-cards { grid-template-columns: 1fr; gap: 8px; }
+  .rec-card { padding: 8px 10px; }
+  .rc-name { font-size: 14px; }
+  .rc-sum { font-size: 12px; -webkit-line-clamp: 1; }
+  .rec-card .rc-reason { font-size: 11px; padding: 4px 8px; margin-top: 6px; }
+  .btn-refresh { padding: 6px 16px; font-size: 13px; }
 }
 
 [hidden] { display: none !important; }
