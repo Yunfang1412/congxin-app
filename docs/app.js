@@ -603,38 +603,15 @@
         '<div><span class="rc-name">' + esc(m.name) + "</span>" + badge +
         (m.direction ? '<span class="rc-dir">' + esc(m.direction) + "</span>" : "") + "</div>" +
         '<div class="rc-sum">' + esc(m.summary || "") + "</div>" +
-        '<div class="rc-reason">💡 ' + esc(r.reason || "") + "</div>" +
-        '<div class="rc-feedback"><button class="rc-btn-like" data-name="' + esc(m.name) + '">👍 有感觉</button><button class="rc-btn-dislike" data-name="' + esc(m.name) + '">👎 没感觉</button></div></div>';
+        '<div class="rc-reason">💡 ' + esc(r.reason || "") + "</div></div>";
     });
     html += "</div>";
     html += '<div class="rec-actions"><button class="btn-refresh" id="refreshBtn">换一批 →</button></div>';
     recArea.innerHTML = html;
     recArea.hidden = false;
     recArea.querySelectorAll(".rec-card").forEach(function (card) {
-      card.addEventListener("click", function (e) {
-        if (e.target.closest(".rc-feedback")) return;
+      card.addEventListener("click", function () {
         showDetail(card.dataset.name, card.dataset.detail === "true");
-      });
-    });
-    recArea.querySelectorAll(".rc-btn-like").forEach(function (btn) {
-      btn.addEventListener("click", function (e) {
-        e.stopPropagation();
-        var n = btn.dataset.name;
-        addMsg("太好了！点开「" + n + "」的名片看看吧——学什么、干什么、适合什么人。", "agent");
-        showDetail(n, true);
-      });
-    });
-    recArea.querySelectorAll(".rc-btn-dislike").forEach(function (btn) {
-      btn.addEventListener("click", function (e) {
-        e.stopPropagation();
-        var n = btn.dataset.name;
-        excludedNames.push(n);
-        addMsg("你觉得「" + n + "」没感觉，我换个方向继续找。", "agent");
-        var ft = chatHistory.join(" ");
-        var ac = Object.keys(OTHER_CAREERS).map(function (nm) { var c = OTHER_CAREERS[nm]; return { name: nm, summary: c.summary, direction: "其他职业", _intro: c }; });
-        var nr = recommend(ft, DATA.majors, ac, 3, excludedNames);
-        if (nr.length === 0 || nr[0].score < 0) { addMsg("暂时没有更多方向了——不过这恰恰说明，你身上可能有一种还没被充分定义的天赋。", "agent"); recArea.hidden = true; }
-        else { renderRecs(nr); }
       });
     });
     var refreshBtn = document.getElementById("refreshBtn");
