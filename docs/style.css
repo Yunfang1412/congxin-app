@@ -432,4 +432,42 @@ body {
 }
 #courseInput:focus { border-color: var(--accent); }
 
+/* ===== 响应式设计 ===== */
+.menu-toggle {
+  display: none;
+  font-size: 22px; background: none; border: none;
+  cursor: pointer; color: var(--ink); padding: 4px 8px;
+}
+
+@media (max-width: 768px) {
+  .menu-toggle { display: block; }
+  .app-wrapper { max-width: 100%; }
+  .sidebar {
+    position: fixed; top: 0; left: 0; z-index: 100;
+    width: 260px; height: 100vh;
+    transform: translateX(-100%);
+    transition: transform .25s;
+    box-shadow: 2px 0 12px rgba(0,0,0,.15);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-overlay {
+    display: none; position: fixed; top: 0; left: 0;
+    width: 100%; height: 100vh; z-index: 99;
+    background: rgba(0,0,0,.3);
+  }
+  .sidebar-overlay.show { display: block; }
+  .app { padding: 0 10px; }
+  .topbar { padding: 10px 2px 8px; }
+  .logo-text { font-size: 18px; }
+  .tag { display: none; }
+  .msg .bubble { font-size: 14px; }
+  .rec-card { padding: 10px; }
+  .rc-name { font-size: 15px; }
+  .rc-sum { font-size: 13px; }
+  .qt-tag { font-size: 12px; padding: 5px 10px; }
+  #msgInput { font-size: 14px; }
+  #courseInput { font-size: 14px; }
+  .quick-tags-header { font-size: 12px; }
+}
+
 [hidden] { display: none !important; }

@@ -1053,6 +1053,23 @@
       var clearChatBtn = document.getElementById("clearChatBtn");
       if (clearChatBtn) clearChatBtn.addEventListener("click", newChat);
 
+      /* 手机端汉堡菜单 */
+      var menuToggle = document.getElementById("menuToggle");
+      var sidebar = document.getElementById("sidebar");
+      var sidebarOverlay = document.getElementById("sidebarOverlay");
+      if (menuToggle && sidebar) {
+        menuToggle.onclick = function () {
+          sidebar.classList.toggle("open");
+          if (sidebarOverlay) sidebarOverlay.classList.toggle("show");
+        };
+      }
+      if (sidebarOverlay) {
+        sidebarOverlay.onclick = function () {
+          sidebar.classList.remove("open");
+          sidebarOverlay.classList.remove("show");
+        };
+      }
+
       /* 快捷兴趣标签折叠 */
       var qtHeader = document.getElementById("quickTagsHeader");
       var qtArea = document.getElementById("quickTags");
